@@ -135,4 +135,83 @@
     const ALAMAT_BROKER = "wss://broker.hivemq.com:8884/mqtt";
     const JUMLAH_RELAY  = 4;
 
-    const klien = mqtt.connect(ALAMAT_BROKER
+    const klien = mqtt.connect(ALAMAT_BROKER);
+    const statusRelay = Array(JUMLAH_RELAY).fill(false);
+
+    // Buat tampilan kartu untuk masing-masing relay
+    const daftarRelay = document.getElementById("daftarRelay");
+    for (let i = 1; i <= JUMLAH_RELAY; i++) {
+      daftarRelay.innerHTML += `
+        <div class="kartu">
+          <div class="baris-atas">
+            <h3>Relay ${i}</h3>
+            <button id="tombol-${i}" class="tombol-sakelar mati" onclick="ubahStatus(${i})">MATI</button>
+          </div>
+          <div class="kotak-jadwal">
+            <label class="centang-jadwal">
+              <input type="checkbox" id="aktif-${i}"> Aktifkan Jadwal Harian
+            </label>
+            <div class="baris-jadwal">
+              <div class="grup-waktu">Nyala <input type="time" id="nyala-${i}" value="06:00"></div>
+              <div class="grup-waktu">Mati <input type="time" id="mati-${i}" value="18:00"></div>
+              <button class="tombol-simpan" onclick="simpanJadwal(${i})">Simpan</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Saat berhasil terhubung ke broker MQTT
+    klien.on("connect", () => {
+      document.getElementById("titikKoneksi").classList.add("terhubung");
+      document.getElementById("teksKoneksi").innerText = "Terhubung ke Server";
+      for (let i = 1; i <= JUMLAH_RELAY; i++) {
+        klien.subscribe(`${TOPIK_DASAR}/relay${i}/status`);
+        klien.subscribe(`${TOPIK_DASAR}/relay${i}/schedule/status`);
+      }
+    });
+
+    // Saat koneksi terputus
+    klien.on("offline", () => {
+      document.getElementById("titikKoneksi").classList.remove("terhubung");
+      document.getElementById("teksKoneksi").innerText = "Terputus, menghubungkan ulang...";
+    });
+
+    // Menerima pembaruan status atau jadwal dari ESP32
+    klien.on("message", (topik, pesan) => {
+      const isiPesan = pesan.toString();
+      for (let i = 1; i <= JUMLAH_RELAY; i++) {
+        if (topik === `${TOPIK_DASAR}/relay${i}/status`) {
+          const sedangNyala = (isiPesan === "ON");
+          statusRelay[i - 1] = sedangNyala;
+          const tombol = document.getElementById(`tombol-${i}`);
+          tombol.innerText = sedangNyala ? "MENYALA" : "MATI";
+          tombol.className = sedangNyala ? "tombol-sakelar nyala" : "tombol-sakelar mati";
+        } else if (topik === `${TOPIK_DASAR}/relay${i}/schedule/status`) {
+          const data = JSON.parse(isiPesan);
+          document.getElementById(`aktif-${i}`).checked = data.enabled;
+          document.getElementById(`nyala-${i}`).value = data.on;
+          document.getElementById(`mati-${i}`).value = data.off;
+        }
+      }
+    });
+
+    // Mengirim perintah ON/OFF ke ESP32
+    function ubahStatus(saluran) {
+      const perintahBerikutnya = statusRelay[saluran - 1] ? "OFF" : "ON";
+      klien.publish(`${TOPIK_DASAR}/relay${saluran}/cmd`, perintahBerikutnya);
+    }
+
+    // Mengirim pengaturan jadwal ke ESP32
+    function simpanJadwal(saluran) {
+      const dataJadwal = {
+        enabled: document.getElementById(`aktif-${saluran}`).checked,
+        on: document.getElementById(`nyala-${saluran}`).value,
+        off: document.getElementById(`mati-${saluran}`).value
+      };
+      klien.publish(`${TOPIK_DASAR}/relay${saluran}/schedule/set`, JSON.stringify(dataJadwal));
+      alert(`Jadwal Relay ${saluran} berhasil disimpan!`);
+    }
+  </script>
+</body>
+</html>
