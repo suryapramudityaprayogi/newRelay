@@ -3,27 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kontrol Relay Pintar</title>
+  <title>Kontrol Rumah Pintar</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     :root {
-      --latar: #09090b;
-      --kartu: #18181b;
-      --garis: #27272a;
-      --teks: #fafafa;
-      --redup: #a1a1aa;
-      --aksen: #3b82f6;
-      --nyala: #10b981;
-      --mati: #3f3f46;
+      /* Palet Warna Standar Pantone */
+      --cloud-dancer: #F0EFEA;   /* Latar belakang hangat */
+      --putih-kartu: #FFFFFF;    /* Permukaan kartu */
+      --garis-halus: #E2E0D8;    /* Garis pembatas */
+      --anthracite: #2D3134;     /* Teks utama */
+      --ultimate-gray: #787B80;  /* Teks sekunder */
+      --classic-blue: #0F4C81;   /* Aksen tombol simpan */
+      --sage-green: #4F8A6E;     /* Status menyala */
+      --abu-mati: #E5E4DF;       /* Status mati */
+      --peach-soft: #F7D6C4;     /* Peringatan mode aman */
+      --terracotta: #B85D43;     /* Teks peringatan */
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--latar);
-      color: var(--teks);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--cloud-dancer);
+      color: var(--anthracite);
       display: flex;
       justify-content: center;
-      padding: 84px 16px 24px; /* Jarak atas agar konten tidak tertutup navbar */
+      padding: 88px 16px 40px;
       min-height: 100vh;
     }
 
@@ -33,133 +38,252 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 64px;
-      background: rgba(24, 24, 27, 0.85);
+      height: 68px;
+      background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--garis);
+      border-bottom: 1px solid var(--garis-halus);
       z-index: 1000;
       display: flex;
       justify-content: center;
       padding: 0 16px;
     }
+
     .navbar-isi {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
     }
+
+    .navbar-kiri {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
     .navbar-judul {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      color: var(--anthracite);
     }
+
     .status-koneksi {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       font-size: 0.75rem;
-      color: var(--redup);
-      background: var(--latar);
-      padding: 6px 10px;
-      border-radius: 99px;
-      border: 1px solid var(--garis);
+      color: var(--ultimate-gray);
     }
-    .titik { width: 8px; height: 8px; border-radius: 50%; background: #eab308; flex-shrink: 0; }
-    .titik.terhubung { background: var(--nyala); box-shadow: 0 0 8px var(--nyala); }
+
+    .titik {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #D9A05B;
+      flex-shrink: 0;
+    }
+
+    .titik.terhubung {
+      background: var(--sage-green);
+    }
+
+    /* Tombol Mode Aman di Navbar */
+    .tombol-kunci {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--garis-halus);
+      background: var(--cloud-dancer);
+      color: var(--anthracite);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tombol-kunci.terkunci {
+      background: var(--peach-soft);
+      border-color: #E8B49A;
+      color: var(--terracotta);
+    }
 
     /* --- KONTEN UTAMA --- */
-    .wadah { width: 100%; max-width: 440px; }
+    .wadah { width: 100%; max-width: 460px; }
+
     .kartu {
-      background: var(--kartu);
-      padding: 18px;
-      border-radius: 16px;
-      margin-bottom: 14px;
-      border: 1px solid var(--garis);
+      background: var(--putih-kartu);
+      padding: 20px;
+      border-radius: 18px;
+      margin-bottom: 16px;
+      border: 1px solid var(--garis-halus);
+      box-shadow: 0 4px 12px rgba(45, 49, 52, 0.04);
+      transition: opacity 0.2s ease;
     }
+
     .baris-atas {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
-    .baris-atas h3 { font-size: 1.05rem; font-weight: 600; }
+
+    .info-relay h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .info-relay span {
+      font-size: 0.8rem;
+      color: var(--ultimate-gray);
+    }
+
     .tombol-sakelar {
-      padding: 10px 20px;
-      font-size: 0.85rem;
+      padding: 12px 22px;
+      font-size: 0.9rem;
       font-weight: 700;
       border: none;
-      border-radius: 10px;
-      cursor: pointer;
-      color: white;
-      transition: all 0.2s ease;
-      min-width: 105px;
-    }
-    .tombol-sakelar:active { transform: scale(0.95); }
-    .tombol-sakelar.mati { background: var(--mati); color: #d4d4d8; }
-    .tombol-sakelar.nyala { background: var(--nyala); box-shadow: 0 0 16px rgba(16, 185, 129, 0.35); }
-    .kotak-jadwal {
-      background: var(--latar);
-      padding: 12px;
       border-radius: 12px;
-      border: 1px solid var(--garis);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-width: 115px;
+    }
+
+    .tombol-sakelar:active:not(:disabled) { transform: scale(0.96); }
+
+    .tombol-sakelar.mati {
+      background: var(--abu-mati);
+      color: var(--anthracite);
+    }
+
+    .tombol-sakelar.nyala {
+      background: var(--sage-green);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(79, 138, 110, 0.25);
+    }
+
+    .tombol-sakelar:disabled,
+    .tombol-simpan:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .kotak-jadwal {
+      background: var(--cloud-dancer);
+      padding: 14px;
+      border-radius: 14px;
       font-size: 0.85rem;
     }
+
     .centang-jadwal {
       display: flex;
       align-items: center;
       gap: 8px;
       cursor: pointer;
-      color: var(--redup);
-      font-weight: 500;
+      color: var(--anthracite);
+      font-weight: 600;
     }
+
+    .centang-jadwal input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--classic-blue);
+      cursor: pointer;
+    }
+
     .baris-jadwal {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 12px;
     }
-    .grup-waktu { display: flex; align-items: center; gap: 6px; color: var(--redup); }
+
+    .grup-waktu {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ultimate-gray);
+      font-weight: 500;
+    }
+
     input[type="time"] {
-      background: var(--kartu);
-      color: var(--teks);
-      border: 1px solid var(--garis);
+      background: var(--putih-kartu);
+      color: var(--anthracite);
+      border: 1px solid var(--garis-halus);
       padding: 6px 8px;
       border-radius: 8px;
       font-family: inherit;
       font-size: 0.85rem;
     }
+
     .tombol-simpan {
-      background: var(--aksen);
-      color: white;
+      background: var(--classic-blue);
+      color: #FFFFFF;
       border: none;
-      padding: 8px 14px;
+      padding: 8px 16px;
       border-radius: 8px;
       cursor: pointer;
       font-weight: 600;
       font-size: 0.85rem;
       transition: 0.15s;
     }
-    .tombol-simpan:active { transform: scale(0.95); }
+
+    .tombol-simpan:active:not(:disabled) { transform: scale(0.96); }
+
+    /* Notifikasi Toast Halus */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--anthracite);
+      color: #FFFFFF;
+      padding: 12px 20px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 2000;
+      white-space: nowrap;
+    }
+
+    .toast.tampil {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
   </style>
 </head>
 <body>
 
   <nav class="navbar">
     <div class="navbar-isi">
-      <div class="navbar-judul">Kontrol Relay</div>
-      <div class="status-koneksi">
-        <span id="titikKoneksi" class="titik"></span>
-        <span id="teksKoneksi">Menghubungkan...</span>
+      <div class="navbar-kiri">
+        <div class="navbar-judul">Kontrol Rumah</div>
+        <div class="status-koneksi">
+          <span id="titikKoneksi" class="titik"></span>
+          <span id="teksKoneksi">Menghubungkan...</span>
+        </div>
       </div>
+      <button id="tombolKunci" class="tombol-kunci" onclick="ubahModeAman()">
+        🔓 Mode Bebas
+      </button>
     </div>
   </nav>
 
   <div class="wadah">
     <div id="daftarRelay"></div>
   </div>
+
+  <div id="toast" class="toast">Pesan notifikasi</div>
 
   <script>
     // --- KONFIGURASI UTAMA ---
@@ -170,6 +294,40 @@
 
     const klien = mqtt.connect(ALAMAT_BROKER);
     const statusRelay = Array(JUMLAH_RELAY).fill(false);
+    let modeAmanAktif = false;
+    let timerToast;
+
+    // Menampilkan notifikasi halus di bagian bawah layar
+    function tampilkanPesan(teks) {
+      const toast = document.getElementById("toast");
+      toast.innerText = teks;
+      toast.classList.add("tampil");
+      clearTimeout(timerToast);
+      timerToast = setTimeout(() => {
+        toast.classList.remove("tampil");
+      }, 2500);
+    }
+
+    // Mengaktifkan/menonaktifkan Mode Aman (Kunci Tombol)
+    function ubahModeAman() {
+      modeAmanAktif = !modeAmanAktif;
+      const btnKunci = document.getElementById("tombolKunci");
+      
+      if (modeAmanAktif) {
+        btnKunci.innerText = "🔒 Terkunci";
+        btnKunci.classList.add("terkunci");
+        tampilkanPesan("Mode Aman aktif: Tombol dikunci");
+      } else {
+        btnKunci.innerText = "🔓 Mode Bebas";
+        btnKunci.classList.remove("terkunci");
+        tampilkanPesan("Mode Aman dimatikan");
+      }
+
+      // Kunci/buka semua tombol sakelar dan simpan
+      document.querySelectorAll(".tombol-sakelar, .tombol-simpan").forEach(el => {
+        el.disabled = modeAmanAktif;
+      });
+    }
 
     // Buat tampilan kartu untuk masing-masing relay
     const daftarRelay = document.getElementById("daftarRelay");
@@ -177,7 +335,10 @@
       daftarRelay.innerHTML += `
         <div class="kartu">
           <div class="baris-atas">
-            <h3>Relay ${i}</h3>
+            <div class="info-relay">
+              <h3>Sakelar ${i}</h3>
+              <span id="sub-${i}">Status: Mati</span>
+            </div>
             <button id="tombol-${i}" class="tombol-sakelar mati" onclick="ubahStatus(${i})">MATI</button>
           </div>
           <div class="kotak-jadwal">
@@ -218,8 +379,11 @@
           const sedangNyala = (isiPesan === "ON");
           statusRelay[i - 1] = sedangNyala;
           const tombol = document.getElementById(`tombol-${i}`);
+          const sub = document.getElementById(`sub-${i}`);
+          
           tombol.innerText = sedangNyala ? "MENYALA" : "MATI";
           tombol.className = sedangNyala ? "tombol-sakelar nyala" : "tombol-sakelar mati";
+          sub.innerText = sedangNyala ? "Status: Sedang Aktif" : "Status: Mati";
         } else if (topik === `${TOPIK_DASAR}/relay${i}/schedule/status`) {
           const data = JSON.parse(isiPesan);
           document.getElementById(`aktif-${i}`).checked = data.enabled;
@@ -231,19 +395,21 @@
 
     // Mengirim perintah ON/OFF ke ESP32
     function ubahStatus(saluran) {
+      if (modeAmanAktif) return;
       const perintahBerikutnya = statusRelay[saluran - 1] ? "OFF" : "ON";
       klien.publish(`${TOPIK_DASAR}/relay${saluran}/cmd`, perintahBerikutnya);
     }
 
     // Mengirim pengaturan jadwal ke ESP32
     function simpanJadwal(saluran) {
+      if (modeAmanAktif) return;
       const dataJadwal = {
         enabled: document.getElementById(`aktif-${saluran}`).checked,
         on: document.getElementById(`nyala-${saluran}`).value,
         off: document.getElementById(`mati-${saluran}`).value
       };
       klien.publish(`${TOPIK_DASAR}/relay${saluran}/schedule/set`, JSON.stringify(dataJadwal));
-      alert(`Jadwal Relay ${saluran} berhasil disimpan!`);
+      tampilkanPesan(`Jadwal Sakelar ${saluran} berhasil disimpan`);
     }
   </script>
 </body>
