@@ -1214,7 +1214,7 @@
 
     function resolveInitialTopic() {
       let saved = safeStorageGet("esp32_topic", DEFAULT_TOPIC).replace(/^\/+|\/+$/g, "");
-      if (saved === "TOPIK_UNIK_ANDA" || saved === "RELAY_CONTROL") {
+      if (saved === "ESP32_RELAY_2026" || saved === "ESP32_RELAY_2026") {
         saved = DEFAULT_TOPIC;
         safeStorageSet("esp32_topic", DEFAULT_TOPIC);
       }
