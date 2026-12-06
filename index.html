@@ -395,7 +395,7 @@
     .toggle-btn.on { background: var(--status-on); color: #FFFFFF; box-shadow: 0 4px 14px rgba(61, 122, 94, 0.30); }
 
     /* ==========================================================================
-       PENJADWALAN CERDAS (AUTO-SAVE, TIMELINE 24 JAM, HARI, TIMER MUNDUR)
+       PENJADWALAN CERDAS & TIMER CEPAT
        ========================================================================== */
     .schedule-box {
       background: var(--bg-subtle);
@@ -428,20 +428,10 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .subtab-btn.active {
-      background: var(--accent-primary);
-      color: #FFFFFF;
-    }
+    .subtab-btn.active { background: var(--accent-primary); color: #FFFFFF; }
     [data-theme="dark"] .subtab-btn.active { color: #0B0B0D; }
 
-    .schedule-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-
+    .schedule-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
     .sch-title-group { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .sch-title { font-size: 0.84rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .sch-summary { font-size: 0.74rem; color: var(--text-secondary); line-height: 1.35; }
@@ -460,7 +450,6 @@
     .sync-badge.visible { opacity: 1; }
     .sync-badge.saving { background: var(--accent-soft); color: var(--accent-primary); }
 
-    /* Toggle Switch */
     .ios-switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
     .ios-switch input { opacity: 0; width: 0; height: 0; }
     .ios-slider {
@@ -489,7 +478,6 @@
     .ios-switch input:checked + .ios-slider::before { transform: translate(20px, -50%); }
     .ios-switch input:disabled + .ios-slider { opacity: 0.45; cursor: not-allowed; }
 
-    /* Bilah Timeline Visual 24 Jam */
     .timeline-wrap { margin: 8px 0 10px; }
     .timeline-track {
       position: relative;
@@ -499,25 +487,10 @@
       border: 1px solid var(--border);
       overflow: hidden;
     }
-    .timeline-segment {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      background: var(--status-on);
-      opacity: 0.85;
-      transition: all 0.25s ease;
-    }
+    .timeline-segment { position: absolute; top: 0; bottom: 0; background: var(--status-on); opacity: 0.85; transition: all 0.25s ease; }
     .timeline-segment.disabled { background: var(--text-muted); opacity: 0.25; }
-    .timeline-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.65rem;
-      color: var(--text-muted);
-      margin-top: 3px;
-      font-variant-numeric: tabular-nums;
-    }
+    .timeline-labels { display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--text-muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
 
-    /* Preset Chips */
     .preset-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
     .preset-chip {
       border: 1px solid var(--border);
@@ -534,17 +507,8 @@
     .preset-chip.selected { background: var(--accent-soft); border-color: var(--accent-primary); color: var(--accent-primary); }
     .preset-chip:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* Kontrol Waktu dengan Stepper -30m / +30m */
     .time-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .time-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .time-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
     .time-card-top { display: flex; justify-content: space-between; align-items: center; }
     .time-card-top span { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
 
@@ -575,25 +539,17 @@
       font-weight: 600;
       outline: none;
       width: 100%;
+      min-width: 0;
       transition: border-color 0.15s ease;
     }
     .time-card input[type="time"] { background: var(--bg-subtle); padding: 5px 6px; font-size: 0.88rem; text-align: center; }
     input:focus, select:focus { border-color: var(--accent-primary); }
     input:disabled, select:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    /* Pemilih Hari Aktif */
     .days-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
     .days-label { font-size: 0.71rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
     .days-quick { display: flex; gap: 6px; }
-    .days-quick button {
-      border: none;
-      background: transparent;
-      color: var(--accent-primary);
-      font-size: 0.7rem;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 0;
-    }
+    .days-quick button { border: none; background: transparent; color: var(--accent-primary); font-size: 0.7rem; font-weight: 700; cursor: pointer; padding: 0; }
     .days-quick button:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
@@ -609,15 +565,10 @@
       text-align: center;
       transition: all 0.15s ease;
     }
-    .day-chip.active {
-      background: var(--accent-primary);
-      border-color: var(--accent-primary);
-      color: #FFFFFF;
-    }
+    .day-chip.active { background: var(--accent-primary); border-color: var(--accent-primary); color: #FFFFFF; }
     [data-theme="dark"] .day-chip.active { color: #0B0B0D; }
     .day-chip:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* Mode Timer Cepat */
     .timer-pane { display: none; }
     .timer-pane.active { display: block; }
     .sch-pane { display: none; }
@@ -639,7 +590,7 @@
     .timer-desc { font-size: 0.72rem; color: var(--text-secondary); }
 
     .timer-quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-    .timer-custom-row { display: grid; grid-template-columns: 80px 1fr auto; gap: 6px; align-items: center; }
+    .timer-custom-row { display: grid; grid-template-columns: 68px minmax(0, 1fr) auto; gap: 6px; align-items: center; }
 
     /* ==========================================================================
        TABEL JADWAL, LOG AKTIVITAS & PENGATURAN
@@ -1045,10 +996,10 @@
         { enabled: false, on: "06:00", off: "18:00", days: 127 }
       ],
       timers: [
-        { active: false, remainingSec: 0, targetState: false },
-        { active: false, remainingSec: 0, targetState: false },
-        { active: false, remainingSec: 0, targetState: false },
-        { active: false, remainingSec: 0, targetState: false }
+        { active: false, remainingSec: 0, targetState: false, endAt: 0, espSynced: false },
+        { active: false, remainingSec: 0, targetState: false, endAt: 0, espSynced: false },
+        { active: false, remainingSec: 0, targetState: false, endAt: 0, espSynced: false },
+        { active: false, remainingSec: 0, targetState: false, endAt: 0, espSynced: false }
       ],
       cardSubtab: ["sch", "sch", "sch", "sch"],
       safeMode: safeStorageGet("esp32_safe_mode", "false") === "true",
@@ -1083,6 +1034,28 @@
         const parsed = JSON.parse(raw);
         return Array.isArray(parsed) ? parsed : fallback;
       } catch (e) { return fallback; }
+    }
+
+    function saveTimersToStorage() {
+      safeStorageSet("esp32_timers", JSON.stringify(state.timers));
+    }
+
+    function restoreTimersFromStorage() {
+      const saved = safeStorageJSON("esp32_timers", null);
+      if (!saved || saved.length !== CHANNEL_COUNT) return;
+      const now = Date.now();
+      for (let i = 0; i < CHANNEL_COUNT; i++) {
+        const t = saved[i];
+        if (t && t.active && Number(t.endAt) > now) {
+          state.timers[i] = {
+            active: true,
+            remainingSec: Math.ceil((Number(t.endAt) - now) / 1000),
+            targetState: Boolean(t.targetState),
+            endAt: Number(t.endAt),
+            espSynced: Boolean(t.espSynced)
+          };
+        }
+      }
     }
 
     function escapeHTML(str) {
@@ -1159,7 +1132,6 @@
         const widthPct = ((offM - onM) / 1440) * 100;
         return `<div class="${cls}" style="left:${leftPct.toFixed(2)}%; width:${widthPct.toFixed(2)}%;"></div>`;
       } else {
-        // Lintas tengah malam
         const leftPct1 = (onM / 1440) * 100;
         const widthPct1 = 100 - leftPct1;
         const widthPct2 = (offM / 1440) * 100;
@@ -1322,7 +1294,6 @@
             </div>
 
             <div class="schedule-box ${sch.enabled || tmr.active ? "active-sch" : ""}" id="sch-box-${ch}">
-              <!-- Subtab Pemilih Jadwal vs Timer Cepat -->
               <div class="subtab-bar">
                 <button type="button" id="subbtn-sch-${ch}" class="subtab-btn ${subMode === "sch" ? "active" : ""}" onclick="switchCardSubtab(${ch}, 'sch')">
                   🕒 Jadwal Rutin
@@ -1350,7 +1321,6 @@
                   </label>
                 </div>
 
-                <!-- Visual Timeline Bar 24 Jam -->
                 <div class="timeline-wrap">
                   <div class="timeline-track" id="timeline-${ch}">
                     ${getTimelineSegmentsHTML(sch)}
@@ -1360,10 +1330,8 @@
                   </div>
                 </div>
 
-                <!-- Preset 1-Klik -->
                 <div class="preset-row" id="preset-row-${ch}">${presetsHtml}</div>
 
-                <!-- Jam Nyala & Mati + Stepper -30m/+30m -->
                 <div class="time-pair">
                   <div class="time-card">
                     <div class="time-card-top">
@@ -1387,7 +1355,6 @@
                   </div>
                 </div>
 
-                <!-- Pilih Hari Aktif -->
                 <div class="days-header">
                   <span class="days-label" id="days-label-${ch}">${escapeHTML(formatDaysLabel(sch.days))}</span>
                   <div class="days-quick">
@@ -1405,7 +1372,7 @@
                   <div>
                     <div class="timer-countdown" id="tmr-clock-${ch}">${tmr.active ? formatCountdown(tmr.remainingSec) : "Tidak Ada Timer"}</div>
                     <div class="timer-desc" id="tmr-desc-${ch}">
-                      ${tmr.active ? ("Akan otomatis " + (tmr.targetState ? "MENYALA" : "MATI")) : "Pilih durasi di bawah untuk mematikan otomatis"}
+                      ${tmr.active ? ("Akan otomatis " + (tmr.targetState ? "MENYALA" : "MATI")) : "Pilih durasi di bawah untuk menyalakan lalu mati otomatis"}
                     </div>
                   </div>
                   ${tmr.active ? `<button type="button" class="btn btn-danger-soft guard-control" style="padding: 6px 10px; font-size: 0.74rem;" onclick="cancelTimer(${ch})">Batal</button>` : ""}
@@ -1521,7 +1488,7 @@
           <div>
             <div class="timer-countdown" id="tmr-clock-${ch}">${tmr.active ? formatCountdown(tmr.remainingSec) : "Tidak Ada Timer"}</div>
             <div class="timer-desc" id="tmr-desc-${ch}">
-              ${tmr.active ? ("Akan otomatis " + (tmr.targetState ? "MENYALA" : "MATI")) : "Pilih durasi di bawah untuk mematikan otomatis"}
+              ${tmr.active ? ("Akan otomatis " + (tmr.targetState ? "MENYALA" : "MATI")) : "Pilih durasi di bawah untuk menyalakan lalu mati otomatis"}
             </div>
           </div>
           ${tmr.active ? `<button type="button" class="btn btn-danger-soft guard-control" style="padding: 6px 10px; font-size: 0.74rem;" onclick="cancelTimer(${ch})">Batal</button>` : ""}
@@ -1541,6 +1508,8 @@
         badge.classList.remove("saving");
         badge.classList.add("visible");
         setTimeout(() => badge.classList.remove("visible"), 2200);
+      } else {
+        badge.classList.remove("visible", "saving");
       }
     }
 
@@ -1558,7 +1527,6 @@
       const idx = ch - 1;
       const sch = state.schedules[idx];
 
-      // Perbarui tampilan lokal (timeline & ringkasan) seketika
       updateSingleScheduleUI(idx);
       showSyncBadge(ch, "saving");
 
@@ -1566,9 +1534,16 @@
       const delay = immediate ? 0 : 700;
 
       autoSaveTimers[idx] = setTimeout(() => {
-        if (state.safeMode || !ensureConnected()) return;
-        if (!sch.on || !sch.off) return;
+        if (state.safeMode || !ensureConnected()) {
+          showSyncBadge(ch, "hide");
+          return;
+        }
+        if (!sch.on || !sch.off) {
+          showSyncBadge(ch, "hide");
+          return;
+        }
         if (sch.enabled && sch.on === sch.off) {
+          showSyncBadge(ch, "hide");
           showToast("Jam Nyala & Jam Mati tidak boleh sama");
           return;
         }
@@ -1639,25 +1614,42 @@
       queueScheduleAutoSave(ch, true);
     }
 
-    // --- TIMER CEPAT (COUNTDOWN) ---
+    // --- TIMER CEPAT (COUNTDOWN + SINKRON RELAY LANGSUNG) ---
     function publishTimer(ch, durationSec, targetState, autoSwitchNow) {
-      if (state.safeMode || !ensureConnected()) return;
+      if (state.safeMode || !ensureConnected()) return false;
+
+      // 1. Kirim perintah sakelar langsung ke /cmd agar relay & status langsung berubah
+      if (durationSec > 0 && autoSwitchNow) {
+        const immediateState = !targetState;
+        const immediateCmd = immediateState ? "ON" : "OFF";
+        mqttClient.publish(`${state.topic}/relay${ch}/cmd`, immediateCmd);
+      }
+
+      // 2. Kirim konfigurasi timer ke ESP32 (/timer/set)
       const payload = {
         durationSec: durationSec,
         targetState: Boolean(targetState),
         autoSwitchNow: Boolean(autoSwitchNow)
       };
       mqttClient.publish(`${state.topic}/relay${ch}/timer/set`, JSON.stringify(payload));
+      return true;
     }
 
     function startQuickTimer(ch, minutes) {
-      if (state.safeMode || !ensureConnected()) return;
-      // Nyalakan sekarang, lalu mati otomatis setelah X menit
-      publishTimer(ch, minutes * 60, false, true);
-      state.timers[ch - 1] = { active: true, remainingSec: minutes * 60, targetState: false };
+      const sec = minutes * 60;
+      if (!publishTimer(ch, sec, false, true)) return;
+
+      state.timers[ch - 1] = {
+        active: true,
+        remainingSec: sec,
+        targetState: false,
+        endAt: Date.now() + sec * 1000,
+        espSynced: false
+      };
+      saveTimersToStorage();
       updateSingleTimerUI(ch - 1);
       addLog(ch, `Timer ${state.names[ch - 1]} dimulai: menyala selama ${minutes} menit.`);
-      showToast(`${state.names[ch - 1]} menyala selama ${minutes} menit`);
+      showToast(`${state.names[ch - 1]} dinyalakan selama ${minutes} menit`);
     }
 
     function startCustomTimer(ch) {
@@ -1668,18 +1660,34 @@
         showToast("Masukkan durasi antara 1 sampai 1440 menit");
         return;
       }
+
       const targetState = (act === "ON");
-      publishTimer(ch, mins * 60, targetState, true);
-      state.timers[ch - 1] = { active: true, remainingSec: mins * 60, targetState: targetState };
+      const sec = mins * 60;
+      if (!publishTimer(ch, sec, targetState, true)) return;
+
+      state.timers[ch - 1] = {
+        active: true,
+        remainingSec: sec,
+        targetState: targetState,
+        endAt: Date.now() + sec * 1000,
+        espSynced: false
+      };
+      saveTimersToStorage();
       updateSingleTimerUI(ch - 1);
-      addLog(ch, `Timer ${state.names[ch - 1]} dimulai (${mins} mnt -> ${targetState ? "NYALA" : "MATI"}).`);
+      addLog(ch, `Timer ${state.names[ch - 1]} dimulai (${mins} mnt -> ${targetState ? "MENYALA" : "MATI"}).`);
       showToast(`Timer ${mins} menit dimulai`);
     }
 
     function cancelTimer(ch) {
-      if (state.safeMode || !ensureConnected()) return;
-      publishTimer(ch, 0, false, false);
-      state.timers[ch - 1] = { active: false, remainingSec: 0, targetState: false };
+      if (!publishTimer(ch, 0, false, false)) return;
+      state.timers[ch - 1] = {
+        active: false,
+        remainingSec: 0,
+        targetState: false,
+        endAt: 0,
+        espSynced: false
+      };
+      saveTimersToStorage();
       updateSingleTimerUI(ch - 1);
       addLog(ch, `Timer ${state.names[ch - 1]} dibatalkan.`);
       showToast("Timer dibatalkan");
@@ -1790,7 +1798,8 @@
     function renderLogs() {
       const container = document.getElementById("logContainer");
       const filter = document.getElementById("logFilter").value;
-      const filtered = filter === "ALL" ? state.logs : state.logs.filter(item => item.channel === filter);
+      const validLogs = state.logs.filter(item => item && typeof item === "object");
+      const filtered = filter === "ALL" ? validLogs : validLogs.filter(item => item.channel === filter);
 
       if (filtered.length === 0) {
         container.innerHTML = `<div style="padding: 28px; text-align: center; color: var(--text-muted); font-size: 0.85rem;">Belum ada catatan aktivitas untuk filter ini.</div>`;
@@ -1799,8 +1808,8 @@
 
       container.innerHTML = filtered.map(item => `
         <div class="log-row">
-          <div class="log-msg">${escapeHTML(item.message)}</div>
-          <div class="log-time">${escapeHTML(item.date)} ${escapeHTML(item.time)}</div>
+          <div class="log-msg">${escapeHTML(item.message || "")}</div>
+          <div class="log-time">${escapeHTML(item.date || "")} ${escapeHTML(item.time || "")}</div>
         </div>
       `).join("");
     }
@@ -1951,15 +1960,27 @@
       setConnStatus("connecting", "Menghubungkan...");
       document.getElementById("sidebarTopic").textContent = state.topic;
 
-      mqttClient = mqtt.connect(state.broker, {
-        clientId: state.clientId,
-        clean: true,
-        connectTimeout: 8000,
-        reconnectPeriod: 3000,
-        keepalive: 30
-      });
+      if (typeof mqtt === "undefined") {
+        setConnStatus("error", "Library MQTT gagal dimuat");
+        return;
+      }
+
+      try {
+        mqttClient = mqtt.connect(state.broker, {
+          clientId: state.clientId,
+          clean: true,
+          connectTimeout: 8000,
+          reconnectPeriod: 3000,
+          keepalive: 30
+        });
+      } catch (err) {
+        setConnStatus("error", "Alamat Broker tidak valid");
+        showToast("Gagal inisialisasi broker. Pastikan memakai awalan wss://");
+        return;
+      }
 
       mqttClient.on("connect", () => {
+        const wasOffline = !state.connected;
         state.connected = true;
         setConnStatus("online", "Terhubung (MQTT)");
         document.getElementById("kpiLastSync").textContent = "Sinkron: " + nowTimeStr();
@@ -1971,7 +1992,7 @@
         }
         mqttClient.subscribe(`${state.topic}/meta/names`);
         mqttClient.subscribe(`${state.topic}/meta/ping`);
-        addLog("SYS", `Terhubung ke Broker MQTT (${state.topic}).`);
+        if (wasOffline) addLog("SYS", `Terhubung ke Broker MQTT (${state.topic}).`);
       });
 
       mqttClient.on("reconnect", () => {
@@ -2044,12 +2065,29 @@
             try {
               const tData = JSON.parse(msg);
               if (tData && typeof tData === "object") {
-                state.timers[i] = {
-                  active: Boolean(tData.active) && Number(tData.remainingSec) > 0,
-                  remainingSec: Math.max(0, Number(tData.remainingSec) || 0),
-                  targetState: Boolean(tData.targetState)
-                };
-                updateSingleTimerUI(i);
+                const isActive = Boolean(tData.active) && Number(tData.remainingSec) > 0;
+                const rem = Math.max(0, Number(tData.remainingSec) || 0);
+                if (isActive) {
+                  state.timers[i] = {
+                    active: true,
+                    remainingSec: rem,
+                    targetState: Boolean(tData.targetState),
+                    endAt: Date.now() + rem * 1000,
+                    espSynced: true
+                  };
+                  saveTimersToStorage();
+                  updateSingleTimerUI(i);
+                } else if (state.timers[i].espSynced) {
+                  state.timers[i] = {
+                    active: false,
+                    remainingSec: 0,
+                    targetState: false,
+                    endAt: 0,
+                    espSynced: false
+                  };
+                  saveTimersToStorage();
+                  updateSingleTimerUI(i);
+                }
               }
             } catch (e) {}
           }
@@ -2106,29 +2144,41 @@
     });
 
     /* ==========================================================================
-       JAM REAL-TIME & HITUNG MUNDUR LOKAL TIAP DETIK
+       JAM REAL-TIME & HITUNG MUNDUR AKURAT TIAP DETIK
        ========================================================================== */
     function startTickers() {
       const clockEl = document.getElementById("liveClock");
       const tick = () => {
         clockEl.textContent = nowTimeStr() + " WIB";
 
-        // Kurangi detik timer mundur secara lokal agar tampilan mulus tiap 1 detik
+        const now = Date.now();
         for (let i = 0; i < CHANNEL_COUNT; i++) {
-          if (state.timers[i].active) {
-            if (state.timers[i].remainingSec > 0) {
-              state.timers[i].remainingSec--;
-              const tClock = document.getElementById(`tmr-clock-${i + 1}`);
-              if (tClock) tClock.textContent = formatCountdown(state.timers[i].remainingSec);
-            }
-            if (state.timers[i].remainingSec <= 0) {
-              state.timers[i].active = false;
+          const tmr = state.timers[i];
+          if (tmr.active) {
+            const rem = Math.max(0, Math.ceil((tmr.endAt - now) / 1000));
+            tmr.remainingSec = rem;
+            const tClock = document.getElementById(`tmr-clock-${i + 1}`);
+            if (tClock) tClock.textContent = formatCountdown(rem);
+
+            if (rem <= 0) {
+              const targetCmd = tmr.targetState ? "ON" : "OFF";
+              const wasEspSynced = tmr.espSynced;
+              tmr.active = false;
+              tmr.endAt = 0;
+              tmr.espSynced = false;
+              saveTimersToStorage();
               updateSingleTimerUI(i);
+
+              // Fallback jika ESP32 belum mendukung timer/set
+              if (!wasEspSynced && mqttClient && state.connected) {
+                mqttClient.publish(`${state.topic}/relay${i + 1}/cmd`, targetCmd);
+                addLog(i + 1, `Timer ${state.names[i]} selesai -> perintah ${targetCmd === "ON" ? "MENYALA" : "MATI"} dikirim.`);
+                showToast(`Timer ${state.names[i]} selesai`);
+              }
             }
           }
         }
 
-        // Perbarui ringkasan hitung mundur jadwal harian setiap menit
         if (new Date().getSeconds() === 0) {
           for (let i = 0; i < CHANNEL_COUNT; i++) {
             const sumEl = document.getElementById(`sch-summary-${i + 1}`);
@@ -2145,6 +2195,7 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      restoreTimersFromStorage();
       updateThemeUI();
       renderRelayCards();
       applySafeModeUI();
