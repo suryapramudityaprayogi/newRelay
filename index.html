@@ -3,56 +3,73 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kontrol Relay ESP32 - Online</title>
+  <title>Kontrol 4 Relay ESP32</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-    .card { background: #1e293b; padding: 32px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; width: 90%; max-width: 360px; border: 1px solid #334155; }
-    h2 { margin: 0 0 8px; font-size: 1.4rem; }
-    .conn { font-size: 0.85rem; color: #94a3b8; margin-bottom: 20px; }
-    .status-box { padding: 14px; border-radius: 10px; background: #0f172a; font-weight: bold; font-size: 1.1rem; margin-bottom: 24px; border: 1px solid #334155; }
-    .btn-group { display: flex; gap: 12px; }
-    button { flex: 1; padding: 14px; font-size: 1rem; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; color: white; transition: 0.2s; }
-    button:active { transform: scale(0.97); }
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
+    .container { background: #1e293b; padding: 24px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); width: 100%; max-width: 420px; border: 1px solid #334155; }
+    h2 { margin: 0 0 6px; text-align: center; }
+    .conn { font-size: 0.85rem; color: #94a3b8; text-align: center; margin-bottom: 20px; }
+    .relay-item { background: #0f172a; padding: 16px; border-radius: 12px; margin-bottom: 12px; border: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
+    .relay-info h3 { margin: 0 0 4px; font-size: 1rem; }
+    .status-text { font-size: 0.85rem; font-weight: bold; color: #94a3b8; }
+    .btn-group { display: flex; gap: 8px; }
+    button { padding: 10px 14px; font-size: 0.85rem; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; color: white; transition: 0.2s; }
+    button:active { transform: scale(0.95); }
     .btn-on { background: #10b981; }
     .btn-off { background: #ef4444; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2>Kontrol Relay Online</h2>
+  <div class="container">
+    <h2>Kontrol 4 Relay Online</h2>
     <div id="connStatus" class="conn">Menghubungkan ke server...</div>
-    <div id="relayStatus" class="status-box">Status: MENUNGGU</div>
-    <div class="btn-group">
-      <button class="btn-on" onclick="kirimPerintah('ON')">NYALAKAN</button>
-      <button class="btn-off" onclick="kirimPerintah('OFF')">MATIKAN</button>
-    </div>
+    <div id="relayList"></div>
   </div>
 
   <script>
-    // GANTI dengan topik unik Anda (harus sama persis dengan di kode ESP32)
-    const TOPIC_CMD    = "TOPIK_UNIK_ANDA/cmd";
-    const TOPIC_STATUS = "TOPIK_UNIK_ANDA/status";
-
+    // HARUS SAMA PERSIS dengan BASE_TOPIC di kode ESP32
+    const BASE_TOPIC = "TOPIK_UNIK_ANDA";
     const client = mqtt.connect("wss://broker.hivemq.com:8884/mqtt");
+
+    // Generate 4 card relay otomatis
+    const relayList = document.getElementById("relayList");
+    for (let i = 1; i <= 4; i++) {
+      relayList.innerHTML += `
+        <div class="relay-item">
+          <div class="relay-info">
+            <h3>Relay ${i}</h3>
+            <div id="status-${i}" class="status-text">MENUNGGU...</div>
+          </div>
+          <div class="btn-group">
+            <button class="btn-on" onclick="kirim(${i}, 'ON')">ON</button>
+            <button class="btn-off" onclick="kirim(${i}, 'OFF')">OFF</button>
+          </div>
+        </div>
+      `;
+    }
 
     client.on("connect", () => {
       document.getElementById("connStatus").innerText = "Terhubung ke Broker MQTT";
       document.getElementById("connStatus").style.color = "#10b981";
-      client.subscribe(TOPIC_STATUS);
-    });
-
-    client.on("message", (topic, message) => {
-      if (topic === TOPIC_STATUS) {
-        const status = message.toString();
-        const box = document.getElementById("relayStatus");
-        box.innerText = "Status: " + (status === "ON" ? "MENYALA (ON)" : "MATI (OFF)");
-        box.style.color = status === "ON" ? "#10b981" : "#ef4444";
+      for (let i = 1; i <= 4; i++) {
+        client.subscribe(`${BASE_TOPIC}/relay${i}/status`);
       }
     });
 
-    function kirimPerintah(cmd) {
-      client.publish(TOPIC_CMD, cmd);
+    client.on("message", (topic, message) => {
+      const status = message.toString();
+      for (let i = 1; i <= 4; i++) {
+        if (topic === `${BASE_TOPIC}/relay${i}/status`) {
+          const el = document.getElementById(`status-${i}`);
+          el.innerText = status === "ON" ? "MENYALA (ON)" : "MATI (OFF)";
+          el.style.color = status === "ON" ? "#10b981" : "#ef4444";
+        }
+      }
+    });
+
+    function kirim(ch, cmd) {
+      client.publish(`${BASE_TOPIC}/relay${ch}/cmd`, cmd);
     }
   </script>
 </body>
