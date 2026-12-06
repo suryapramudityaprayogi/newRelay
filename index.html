@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Panel Kontrol &amp; Jadwal ESP32</title>
+  <title>Panel Kontrol &amp; WiFi Manager ESP32</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <script>
     (function () {
@@ -17,60 +17,55 @@
     })();
   </script>
   <style>
-    /* ==========================================================================
-       SISTEM WARNA STANDARISASI PANTONE
-       ========================================================================== */
     :root,
     [data-theme="light"] {
-      /* Basic Khaki (Terang) + Pantone Accents */
-      --bg-canvas: #E6DEC8;         /* Pantone Warm Khaki / Bleached Sand */
-      --bg-surface: #F7F4EC;        /* Pantone Alabaster Cream */
-      --bg-subtle: #EDE7D6;         /* Khaki Tint */
+      --bg-canvas: #E6DEC8;
+      --bg-surface: #F7F4EC;
+      --bg-subtle: #EDE7D6;
       --bg-navbar: rgba(247, 244, 236, 0.92);
-      --border: #CFC5AC;            /* Pantone Warm Taupe */
+      --border: #CFC5AC;
       --border-strong: #B8AC90;
 
-      --text-primary: #252422;      /* Pantone Volcanic Glass */
-      --text-secondary: #5E594F;    /* Pantone Stone Gray */
+      --text-primary: #252422;
+      --text-secondary: #5E594F;
       --text-muted: #7C766A;
 
-      --accent-primary: #0F4C81;    /* Pantone Classic Blue */
+      --accent-primary: #0F4C81;
       --accent-primary-hover: #0B3A63;
       --accent-soft: rgba(15, 76, 129, 0.12);
-      --accent-secondary: #C9A96E;  /* Pantone Warm Brass */
+      --accent-secondary: #C9A96E;
 
-      --status-on: #3D7A5E;         /* Pantone Cypress Sage */
+      --status-on: #3D7A5E;
       --status-on-bg: rgba(61, 122, 94, 0.15);
-      --status-off: #CFC6B2;        /* Khaki Muted */
+      --status-off: #CFC6B2;
       --status-off-text: #3A3832;
 
-      --warn-bg: #F4DFD4;           /* Pantone Soft Peach */
+      --warn-bg: #F4DFD4;
       --warn-border: #DFB5A1;
-      --warn-text: #A44A32;         /* Pantone Terracotta */
+      --warn-text: #A44A32;
 
       --shadow-sm: 0 2px 6px rgba(37, 36, 34, 0.05);
       --shadow-md: 0 8px 24px rgba(37, 36, 34, 0.08);
     }
 
     [data-theme="dark"] {
-      /* Basic Black (Gelap) + Elegant Pantone Accents */
-      --bg-canvas: #0B0B0D;         /* Pantone Obsidian Black */
-      --bg-surface: #141418;        /* Pantone Caviar Charcoal */
-      --bg-subtle: #1C1C22;         /* Pantone Graphite Deep */
+      --bg-canvas: #0B0B0D;
+      --bg-surface: #141418;
+      --bg-subtle: #1C1C22;
       --bg-navbar: rgba(20, 20, 24, 0.90);
-      --border: #2A2A32;            /* Pantone Gunmetal */
+      --border: #2A2A32;
       --border-strong: #3C3C47;
 
-      --text-primary: #F4F3EF;      /* Pantone Cloud Dancer */
-      --text-secondary: #B0AEA6;    /* Pantone Ultimate Gray */
+      --text-primary: #F4F3EF;
+      --text-secondary: #B0AEA6;
       --text-muted: #7D7B74;
 
-      --accent-primary: #C9A96E;    /* Pantone Champagne Gold */
+      --accent-primary: #C9A96E;
       --accent-primary-hover: #D9BC84;
       --accent-soft: rgba(201, 169, 110, 0.16);
-      --accent-secondary: #5B8DBE;  /* Pantone Riviera Blue */
+      --accent-secondary: #5B8DBE;
 
-      --status-on: #4E9F76;         /* Pantone Emerald Sage */
+      --status-on: #4E9F76;
       --status-on-bg: rgba(78, 159, 118, 0.18);
       --status-off: #26262E;
       --status-off-text: #D1CFC7;
@@ -83,9 +78,6 @@
       --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.55);
     }
 
-    /* ==========================================================================
-       RESET & DASAR
-       ========================================================================== */
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
@@ -101,9 +93,6 @@
 
     button, input, select { font-family: inherit; }
 
-    /* ==========================================================================
-       TOP NAVIGATION BAR (FIXED)
-       ========================================================================== */
     .topbar {
       position: fixed;
       top: 0;
@@ -140,7 +129,7 @@
 
     .brand-text { display: flex; flex-direction: column; min-width: 0; }
     .brand-title { font-size: 0.98rem; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .brand-sub { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--text-secondary); white-space: nowrap; }
+    .brand-sub { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #D9A05B; flex-shrink: 0; }
     .dot.online { background: var(--status-on); box-shadow: 0 0 8px var(--status-on); }
@@ -184,9 +173,6 @@
     .nav-btn.locked { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
     .nav-btn-label { display: none; }
 
-    /* ==========================================================================
-       LAYOUT UTAMA (SIDEBAR DESKTOP + KONTEN)
-       ========================================================================== */
     .app-shell { display: flex; max-width: 1280px; margin: 0 auto; padding: 20px 16px; gap: 24px; }
     .sidebar { display: none; width: 240px; flex-shrink: 0; }
 
@@ -250,9 +236,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* ==========================================================================
-       MOBILE BOTTOM NAVIGATION (FIXED)
-       ========================================================================== */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -284,9 +267,6 @@
     }
     .bottom-item.active { color: var(--accent-primary); }
 
-    /* ==========================================================================
-       KOMPONEN DASHBOARD & KARTU RELAY
-       ========================================================================== */
     .section-header {
       display: flex;
       flex-wrap: wrap;
@@ -312,6 +292,7 @@
       font-weight: 600;
       cursor: pointer;
       transition: all 0.18s ease;
+      text-decoration: none;
     }
     .btn:active:not(:disabled) { transform: scale(0.97); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -326,24 +307,24 @@
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
     .kpi-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow-sm); }
     .kpi-label { font-size: 0.74rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
-    .kpi-value { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-primary); }
-    .kpi-note { font-size: 0.74rem; color: var(--text-secondary); margin-top: 2px; }
+    .kpi-value { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+    .kpi-note { font-size: 0.74rem; color: var(--text-secondary); margin-top: 3px; word-break: break-word; }
 
-    .lock-banner {
+    .alert-banner {
       display: none;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 12px;
       background: var(--warn-bg);
       border: 1px solid var(--warn-border);
       color: var(--warn-text);
-      padding: 12px 16px;
-      border-radius: 12px;
-      margin-bottom: 18px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      margin-bottom: 16px;
       font-size: 0.84rem;
-      font-weight: 600;
     }
-    .lock-banner.visible { display: flex; }
+    .alert-banner.visible { display: flex; }
 
     .relay-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
 
@@ -380,7 +361,7 @@
 
     .toggle-btn {
       padding: 11px 20px;
-      min-width: 112px;
+      min-width: 116px;
       border-radius: 12px;
       border: none;
       font-size: 0.86rem;
@@ -393,10 +374,8 @@
     .toggle-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .toggle-btn.off { background: var(--status-off); color: var(--status-off-text); }
     .toggle-btn.on { background: var(--status-on); color: #FFFFFF; box-shadow: 0 4px 14px rgba(61, 122, 94, 0.30); }
+    .toggle-btn.pending { background: var(--accent-soft); color: var(--accent-primary); border: 1px solid var(--accent-primary); }
 
-    /* ==========================================================================
-       PENJADWALAN CERDAS & TIMER CEPAT
-       ========================================================================== */
     .schedule-box {
       background: var(--bg-subtle);
       border: 1px solid var(--border);
@@ -449,6 +428,7 @@
     }
     .sync-badge.visible { opacity: 1; }
     .sync-badge.saving { background: var(--accent-soft); color: var(--accent-primary); }
+    .sync-badge.warn { background: var(--warn-bg); color: var(--warn-text); }
 
     .ios-switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
     .ios-switch input { opacity: 0; width: 0; height: 0; }
@@ -529,6 +509,7 @@
     input[type="time"],
     input[type="number"],
     input[type="text"],
+    input[type="password"],
     select {
       background: var(--bg-surface);
       color: var(--text-primary);
@@ -592,9 +573,52 @@
     .timer-quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
     .timer-custom-row { display: grid; grid-template-columns: 68px minmax(0, 1fr) auto; gap: 6px; align-items: center; }
 
-    /* ==========================================================================
-       TABEL JADWAL, LOG AKTIVITAS & PENGATURAN
-       ========================================================================== */
+    /* WIFI MANAGER STYLING */
+    .wifi-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .wifi-status-pill.ok { background: var(--status-on-bg); color: var(--status-on); }
+    .wifi-status-pill.off { background: var(--warn-bg); color: var(--warn-text); }
+
+    .wifi-scan-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+    .wifi-net-chip {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .wifi-net-chip:hover { border-color: var(--accent-primary); background: var(--accent-soft); }
+
+    .wifi-recovery-box {
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .pass-wrap { position: relative; display: flex; align-items: center; }
+    .pass-toggle {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      padding: 4px;
+    }
+
     .table-wrap { overflow-x: auto; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-sm); }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 680px; }
     th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
@@ -610,12 +634,9 @@
     .settings-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
     .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
     .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
-    .form-group input { padding: 9px 12px; font-weight: 400; }
+    .form-group input { padding: 9px 12px; font-weight: 500; }
     .name-edit-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
 
-    /* ==========================================================================
-       MODAL & TOAST
-       ========================================================================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -673,7 +694,6 @@
 </head>
 <body>
 
-  <!-- TOP NAVIGATION BAR (FIXED) -->
   <header class="topbar">
     <div class="brand">
       <div class="brand-icon" aria-hidden="true">
@@ -705,7 +725,6 @@
 
   <div class="app-shell">
 
-    <!-- SIDEBAR NAVIGASI (DESKTOP) -->
     <aside class="sidebar">
       <div class="sidebar-sticky">
         <div class="sidebar-label">Navigasi Utama</div>
@@ -723,7 +742,7 @@
         </button>
         <button class="menu-item" data-tab="pengaturan" onclick="switchTab('pengaturan')">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          Konfigurasi &amp; Diagnostik
+          WiFi &amp; Setelan
         </button>
 
         <div class="sidebar-footer">
@@ -733,12 +752,20 @@
       </div>
     </aside>
 
-    <!-- KONTEN UTAMA -->
     <main class="main-content">
 
-      <div id="lockBanner" class="lock-banner">
-        <span>🔒 Mode Aman Keluarga Aktif — Seluruh tombol sakelar &amp; jadwal dikunci sementara.</span>
+      <div id="lockBanner" class="alert-banner">
+        <span>🔒 <strong>Mode Aman Keluarga Aktif</strong> — Seluruh tombol sakelar &amp; jadwal dikunci sementara.</span>
         <button class="btn btn-outline" style="padding: 5px 10px; font-size: 0.76rem;" onclick="toggleSafeMode()">Buka Kunci</button>
+      </div>
+
+      <!-- BANNER PERINGATAN JIKA ESP32 OFFLINE / TIDAK TERHUBUNG WIFI -->
+      <div id="espOfflineBanner" class="alert-banner">
+        <div>
+          <strong>⚠️ ESP32 Tidak Terhubung ke WiFi / MQTT</strong><br>
+          <span style="font-size: 0.78rem;">Perintah relay tidak akan berjalan sampai ESP32 online dengan <code>BASE_TOPIC</code> yang sama.</span>
+        </div>
+        <button class="btn btn-primary" style="padding: 7px 12px; font-size: 0.78rem;" onclick="openWifiManager()">Buka WiFi Manager</button>
       </div>
 
       <!-- TAB 1: PANEL KONTROL -->
@@ -766,14 +793,14 @@
             <div class="kpi-note">Otomatisasi terjadwal</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Koneksi Server</div>
-            <div class="kpi-value" id="kpiConn">Menunggu</div>
-            <div class="kpi-note" id="kpiLastSync">Belum ada pembaruan</div>
+            <div class="kpi-label">Status WiFi ESP32</div>
+            <div class="kpi-value" id="kpiEspWifi">Menunggu...</div>
+            <div class="kpi-note" id="kpiEspWifiNote">Mengecek perangkat ESP32</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Keamanan Akses</div>
+            <div class="kpi-label">Jam ESP32 &amp; Akses</div>
             <div class="kpi-value" id="kpiSecurity">Terbuka</div>
-            <div class="kpi-note">Status proteksi sentuhan</div>
+            <div class="kpi-note" id="kpiLastSync">Jam ESP32: --:--:--</div>
           </div>
         </div>
 
@@ -818,7 +845,7 @@
         <div class="section-header">
           <div class="section-title">
             <h1>Log Aktivitas &amp; Audit</h1>
-            <p>Riwayat perubahan status relay, tombol fisik ESP32, jadwal, dan timer.</p>
+            <p>Riwayat perubahan status relay, tombol fisik ESP32, jadwal, dan koneksi WiFi.</p>
           </div>
           <div class="bulk-actions">
             <select id="logFilter" style="width: auto;" onchange="renderLogs()">
@@ -839,16 +866,95 @@
         </div>
       </section>
 
-      <!-- TAB 4: KONFIGURASI & DIAGNOSTIK -->
+      <!-- TAB 4: WIFI MANAGER, KONFIGURASI & DIAGNOSTIK -->
       <section id="tab-pengaturan" class="tab-panel">
         <div class="section-header">
           <div class="section-title">
-            <h1>Konfigurasi &amp; Diagnostik IT</h1>
-            <p>Atur nama saluran lintas perangkat, konfigurasi MQTT, dan cek kesehatan sistem.</p>
+            <h1>WiFi Manager, Setelan &amp; Diagnostik</h1>
+            <p>Kelola koneksi WiFi ESP32, nama saluran, konfigurasi MQTT, dan uji koneksi.</p>
           </div>
         </div>
 
         <div class="settings-grid">
+
+          <!-- KARTU KHUSUS WIFI MANAGER -->
+          <div class="card" id="wifiManagerCard" style="grid-column: 1 / -1;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+              <div>
+                <h3>WiFi Manager ESP32</h3>
+                <p style="font-size: 0.8rem; color: var(--text-secondary);">Ubah jaringan WiFi yang dipakai ESP32 baik saat sedang online maupun saat offline.</p>
+              </div>
+              <span id="wifiBadgeStatus" class="wifi-status-pill off">○ Mengecek Status WiFi...</span>
+            </div>
+
+            <div class="kpi-grid" style="margin-bottom: 14px;">
+              <div class="kpi-card" style="background: var(--bg-subtle);">
+                <div class="kpi-label">SSID Terhubung</div>
+                <div style="font-size: 0.92rem; font-weight: 700;" id="wmSsid">-</div>
+              </div>
+              <div class="kpi-card" style="background: var(--bg-subtle);">
+                <div class="kpi-label">IP Lokal ESP32</div>
+                <div style="font-size: 0.92rem; font-weight: 700;" id="wmIp">-</div>
+              </div>
+              <div class="kpi-card" style="background: var(--bg-subtle);">
+                <div class="kpi-label">Kekuatan Sinyal</div>
+                <div style="font-size: 0.92rem; font-weight: 700;" id="wmRssi">-</div>
+              </div>
+              <div class="kpi-card" style="background: var(--bg-subtle);">
+                <div class="kpi-label">Hotspot Setup (AP)</div>
+                <div style="font-size: 0.85rem; font-weight: 700;" id="wmAp">Standby</div>
+              </div>
+            </div>
+
+            <!-- BAGIAN A: UBAH WIFI VIA MQTT (SAAT ONLINE) -->
+            <div style="margin-bottom: 14px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+                <strong style="font-size: 0.88rem;">1. Ubah WiFi Jarak Jauh (Saat ESP32 Online)</strong>
+                <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.78rem;" onclick="scanWifiMqtt()">Scan WiFi Sekitar</button>
+              </div>
+
+              <div id="wifiScanResults" class="wifi-scan-list"></div>
+
+              <div class="name-edit-grid" style="margin-bottom: 10px;">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="wmNewSsid">Nama WiFi (SSID) Baru</label>
+                  <input type="text" id="wmNewSsid" placeholder="Ketik atau pilih dari hasil scan">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label for="wmNewPass">Password WiFi</label>
+                  <div class="pass-wrap">
+                    <input type="password" id="wmNewPass" placeholder="Kosongkan jika WiFi terbuka" style="padding-right: 36px;">
+                    <button type="button" class="pass-toggle" onclick="togglePassVisibility('wmNewPass')" title="Lihat Password">👁️</button>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" class="btn btn-primary" onclick="sendWifiViaMqtt()">Simpan &amp; Pindah WiFi (via MQTT)</button>
+            </div>
+
+            <!-- BAGIAN B: PEMULIHAN WIFI SAAT ESP32 TIDAK TERHUBUNG WIFI -->
+            <div class="wifi-recovery-box">
+              <strong style="font-size: 0.88rem; display: block; margin-bottom: 6px;">2. Ubah WiFi Saat ESP32 Tidak Terhubung WiFi (Offline Recovery)</strong>
+              <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px;">
+                Jika ESP32 gagal terhubung ke router, ESP32 otomatis memancarkan hotspot <strong><code>ESP32_Relay_Setup</code></strong>. Pilih salah satu cara di bawah:
+              </p>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+                <a href="http://192.168.4.1" target="_blank" rel="noopener" class="btn btn-outline">
+                  🌐 Buka Portal Hotspot ESP32 (192.168.4.1)
+                </a>
+                <button type="button" class="btn btn-primary" onclick="sendWifiViaUsb()">
+                  🔌 Kirim WiFi Lewat Kabel USB (Web Serial)
+                </button>
+              </div>
+
+              <ol style="font-size: 0.78rem; color: var(--text-secondary); padding-left: 18px; line-height: 1.6;">
+                <li><strong>Lewat HP/Laptop (Tanpa Kabel):</strong> Sambungkan WiFi HP ke hotspot <code>ESP32_Relay_Setup</code>, lalu tekan tombol <strong>Buka Portal Hotspot ESP32 (192.168.4.1)</strong> di atas untuk memasukkan WiFi baru.</li>
+                <li><strong>Lewat Kabel USB (PC Chrome/Edge):</strong> Isi kolom <em>SSID</em> &amp; <em>Password</em> di atas, colok ESP32 ke USB laptop, lalu klik <strong>Kirim WiFi Lewat Kabel USB</strong>.</li>
+              </ol>
+            </div>
+          </div>
+
           <div class="card">
             <h3 style="margin-bottom: 6px;">Label Saluran (Sinkron Semua Perangkat)</h3>
             <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 14px;">
@@ -900,8 +1006,8 @@
                 <div style="font-size: 0.95rem; font-weight: 700;" id="diagTheme">Khaki Terang</div>
               </div>
               <div class="kpi-card" style="background: var(--bg-subtle);">
-                <div class="kpi-label">Zona Waktu</div>
-                <div style="font-size: 0.85rem; font-weight: 700;" id="diagTz">-</div>
+                <div class="kpi-label">Status NTP ESP32</div>
+                <div style="font-size: 0.85rem; font-weight: 700;" id="diagEspNtp">Menunggu</div>
               </div>
             </div>
 
@@ -926,7 +1032,6 @@
     </main>
   </div>
 
-  <!-- BOTTOM NAVIGATION (MOBILE) -->
   <nav class="bottom-nav">
     <button class="bottom-item active" data-tab="panel" onclick="switchTab('panel')">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
@@ -942,11 +1047,10 @@
     </button>
     <button class="bottom-item" data-tab="pengaturan" onclick="switchTab('pengaturan')">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      <span>Setelan</span>
+      <span>WiFi</span>
     </button>
   </nav>
 
-  <!-- MODAL KONFIRMASI -->
   <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-box">
       <h3 id="modalTitle">Konfirmasi Aksi</h3>
@@ -958,14 +1062,10 @@
     </div>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
   <div id="toast" class="toast"></div>
 
   <script>
-    /* ==========================================================================
-       KONFIGURASI DEFAULT & STATE APLIKASI
-       ========================================================================== */
-    const DEFAULT_TOPIC  = "TOPIK_UNIK_ANDA"; // Samakan dengan BASE_TOPIC di ESP32
+    const DEFAULT_TOPIC  = "TOPIK_UNIK_ANDA";
     const DEFAULT_BROKER = "wss://broker.hivemq.com:8884/mqtt";
     const CHANNEL_COUNT  = 4;
     const DAY_LABELS     = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
@@ -985,7 +1085,7 @@
     ];
 
     const state = {
-      topic: safeStorageGet("esp32_topic", DEFAULT_TOPIC),
+      topic: safeStorageGet("esp32_topic", DEFAULT_TOPIC).replace(/^\/+|\/+$/g, ""),
       broker: safeStorageGet("esp32_broker", DEFAULT_BROKER),
       names: safeStorageJSON("esp32_names", ["Saluran 1", "Saluran 2", "Saluran 3", "Saluran 4"]),
       relays: [false, false, false, false],
@@ -1005,17 +1105,20 @@
       safeMode: safeStorageGet("esp32_safe_mode", "false") === "true",
       logs: safeStorageJSON("esp32_logs", []),
       connected: false,
+      espOnline: null, // null = belum tahu, true = ONLINE, false = OFFLINE
+      espDevice: { wifiConnected: false, ssid: "-", ip: "-", rssi: 0, apActive: false, ntpSynced: null, time: "--:--:--" },
+      scannedWifi: [],
       clientId: "web_admin_" + Math.random().toString(16).slice(2, 10),
       pingSentAt: 0
     };
 
     const autoSaveTimers = [null, null, null, null];
+    const scheduleAckTimers = [null, null, null, null];
+    const cmdAckTimers = [null, null, null, null];
+    let espWatchdogTimer = null;
     let mqttClient = null;
     let toastTimer = null;
 
-    /* ==========================================================================
-       UTILITAS UMUM
-       ========================================================================== */
     function safeStorageGet(key, fallback) {
       try {
         const val = localStorage.getItem(key);
@@ -1076,7 +1179,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
     function timeToMinutes(hm) {
@@ -1143,17 +1246,11 @@
     }
 
     function getScheduleSummary(sch) {
-      if (!sch.enabled) {
-        return { text: "Jadwal nonaktif — kendali manual", active: false };
-      }
-      if ((sch.days & 127) === 0) {
-        return { text: "Pilih minimal 1 hari agar jadwal berjalan", active: false };
-      }
+      if (!sch.enabled) return { text: "Jadwal nonaktif — kendali manual", active: false };
+      if ((sch.days & 127) === 0) return { text: "Pilih minimal 1 hari agar jadwal berjalan", active: false };
       const onM = timeToMinutes(sch.on);
       const offM = timeToMinutes(sch.off);
-      if (onM === offM) {
-        return { text: "Jam nyala & mati sama — geser salah satu", active: false };
-      }
+      if (onM === offM) return { text: "Jam nyala & mati sama — geser salah satu", active: false };
 
       let dur = offM - onM;
       if (dur <= 0) dur += 1440;
@@ -1171,21 +1268,16 @@
         ? `Nyala ~${formatMinutesSpan(diffOn)} lagi`
         : `Mati ~${formatMinutesSpan(diffOff)} lagi`;
 
-      return {
-        text: `Durasi ${formatMinutesSpan(dur)} • ${nextLabel}`,
-        active: true
-      };
+      return { text: `Durasi ${formatMinutesSpan(dur)} • ${nextLabel}`, active: true };
     }
 
-    /* ==========================================================================
-       TEMA & NAVIGASI
-       ========================================================================== */
     function updateThemeUI() {
       const current = document.documentElement.getAttribute("data-theme") || "light";
       const isDark = current === "dark";
       document.getElementById("themeIcon").textContent = isDark ? "☀️" : "🌙";
       document.getElementById("themeLabel").textContent = isDark ? "Terang" : "Gelap";
-      document.getElementById("diagTheme").textContent = isDark ? "Hitam Elegan (Pantone)" : "Khaki Terang (Pantone)";
+      const diagTheme = document.getElementById("diagTheme");
+      if (diagTheme) diagTheme.textContent = isDark ? "Hitam Elegan (Pantone)" : "Khaki Terang (Pantone)";
     }
 
     function toggleTheme() {
@@ -1210,6 +1302,12 @@
       if (tabId === "pengaturan") renderSettings();
     }
 
+    function openWifiManager() {
+      switchTab("pengaturan");
+      const card = document.getElementById("wifiManagerCard");
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     function switchCardSubtab(ch, mode) {
       state.cardSubtab[ch - 1] = mode;
       const schPane = document.getElementById(`pane-sch-${ch}`);
@@ -1222,9 +1320,6 @@
       if (btnTmr) btnTmr.classList.toggle("active", mode === "tmr");
     }
 
-    /* ==========================================================================
-       MODE AMAN KELUARGA
-       ========================================================================== */
     function toggleSafeMode() {
       state.safeMode = !state.safeMode;
       safeStorageSet("esp32_safe_mode", String(state.safeMode));
@@ -1252,9 +1347,6 @@
       });
     }
 
-    /* ==========================================================================
-       RENDER PANEL KONTROL & KARTU JADWAL/TIMER
-       ========================================================================== */
     function renderRelayCards() {
       const grid = document.getElementById("relayGrid");
       let html = "";
@@ -1303,13 +1395,12 @@
                 </button>
               </div>
 
-              <!-- PANE 1: JADWAL RUTIN (AUTO-SAVE) -->
               <div id="pane-sch-${ch}" class="sch-pane ${subMode === "sch" ? "active" : ""}">
                 <div class="schedule-head">
                   <div class="sch-title-group">
                     <div class="sch-title">
                       <span>Otomatis Harian</span>
-                      <span class="sync-badge" id="sync-${ch}">✓ Tersimpan</span>
+                      <span class="sync-badge" id="sync-${ch}">✓ Aktif di ESP32</span>
                     </div>
                     <div class="sch-summary ${summary.active ? "active-text" : ""}" id="sch-summary-${ch}">
                       ${escapeHTML(summary.text)}
@@ -1334,9 +1425,7 @@
 
                 <div class="time-pair">
                   <div class="time-card">
-                    <div class="time-card-top">
-                      <span>Jam Nyala</span>
-                    </div>
+                    <div class="time-card-top"><span>Jam Nyala</span></div>
                     <input type="time" class="guard-control" id="sch-on-${ch}" value="${escapeHTML(sch.on)}" oninput="onScheduleFieldChanged(${ch}, false)">
                     <div class="step-group">
                       <button type="button" class="step-btn guard-control" onclick="shiftTime(${ch}, 'on', -30)">-30m</button>
@@ -1344,9 +1433,7 @@
                     </div>
                   </div>
                   <div class="time-card">
-                    <div class="time-card-top">
-                      <span>Jam Mati</span>
-                    </div>
+                    <div class="time-card-top"><span>Jam Mati</span></div>
                     <input type="time" class="guard-control" id="sch-off-${ch}" value="${escapeHTML(sch.off)}" oninput="onScheduleFieldChanged(${ch}, false)">
                     <div class="step-group">
                       <button type="button" class="step-btn guard-control" onclick="shiftTime(${ch}, 'off', -30)">-30m</button>
@@ -1366,7 +1453,6 @@
                 <div class="days-grid" id="days-grid-${ch}">${daysHtml}</div>
               </div>
 
-              <!-- PANE 2: TIMER CEPAT (COUNTDOWN) -->
               <div id="pane-tmr-${ch}" class="timer-pane ${subMode === "tmr" ? "active" : ""}">
                 <div class="timer-status-card ${tmr.active ? "running" : ""}" id="tmr-card-${ch}">
                   <div>
@@ -1417,6 +1503,7 @@
         pill.textContent = isOn ? "● Sedang Menyala" : "○ Mati (Standby)";
       }
       if (btn) {
+        btn.classList.remove("pending");
         btn.classList.toggle("on", isOn);
         btn.classList.toggle("off", !isOn);
         btn.textContent = isOn ? "MENYALA" : "MATI";
@@ -1459,9 +1546,7 @@
       if (presetRow) {
         const chips = presetRow.querySelectorAll(".preset-chip");
         SCHEDULE_PRESETS.forEach((p, idx) => {
-          if (chips[idx]) {
-            chips[idx].classList.toggle("selected", sch.on === p.on && sch.off === p.off);
-          }
+          if (chips[idx]) chips[idx].classList.toggle("selected", sch.on === p.on && sch.off === p.off);
         });
       }
 
@@ -1500,16 +1585,17 @@
     function showSyncBadge(ch, mode) {
       const badge = document.getElementById(`sync-${ch}`);
       if (!badge) return;
+      badge.classList.remove("saving", "warn", "visible");
       if (mode === "saving") {
-        badge.textContent = "Menyimpan...";
+        badge.textContent = "Menunggu ESP32...";
         badge.classList.add("visible", "saving");
       } else if (mode === "saved") {
-        badge.textContent = "✓ Tersimpan";
-        badge.classList.remove("saving");
+        badge.textContent = "✓ Aktif di ESP32";
         badge.classList.add("visible");
-        setTimeout(() => badge.classList.remove("visible"), 2200);
-      } else {
-        badge.classList.remove("visible", "saving");
+        setTimeout(() => badge.classList.remove("visible"), 2600);
+      } else if (mode === "warn") {
+        badge.textContent = "⚠ ESP32 belum balas";
+        badge.classList.add("visible", "warn");
       }
     }
 
@@ -1521,7 +1607,185 @@
     }
 
     /* ==========================================================================
-       LOGIKA PENJADWALAN AUTO-SAVE & TIMER CEPAT
+       STATUS WIFI & KONEKSI ESP32
+       ========================================================================== */
+    function updateEspWifiStatusUI() {
+      const kpiWifi = document.getElementById("kpiEspWifi");
+      const kpiWifiNote = document.getElementById("kpiEspWifiNote");
+      const offlineBanner = document.getElementById("espOfflineBanner");
+      const lastSyncEl = document.getElementById("kpiLastSync");
+      const diagNtpEl = document.getElementById("diagEspNtp");
+
+      const badge = document.getElementById("wifiBadgeStatus");
+      const wmSsid = document.getElementById("wmSsid");
+      const wmIp = document.getElementById("wmIp");
+      const wmRssi = document.getElementById("wmRssi");
+      const wmAp = document.getElementById("wmAp");
+
+      const isWifiOk = state.espOnline === true && state.espDevice.wifiConnected;
+
+      if (!state.connected) {
+        kpiWifi.textContent = "Menunggu";
+        kpiWifi.style.color = "var(--text-primary)";
+        kpiWifiNote.textContent = "Menghubungkan ke Broker MQTT...";
+        offlineBanner.classList.remove("visible");
+      } else if (state.espOnline === false) {
+        kpiWifi.textContent = "Offline";
+        kpiWifi.style.color = "var(--warn-text)";
+        kpiWifiNote.textContent = "ESP32 tidak terhubung WiFi / MQTT";
+        offlineBanner.classList.add("visible");
+      } else if (isWifiOk) {
+        kpiWifi.textContent = "Terhubung";
+        kpiWifi.style.color = "var(--status-on)";
+        kpiWifiNote.textContent = `${state.espDevice.ssid} (${state.espDevice.rssi} dBm)`;
+        offlineBanner.classList.remove("visible");
+      } else {
+        kpiWifi.textContent = "Mengecek...";
+        kpiWifi.style.color = "var(--text-primary)";
+        kpiWifiNote.textContent = "Menunggu sinyal dari ESP32...";
+      }
+
+      if (state.espOnline === true && state.espDevice.ntpSynced === true) {
+        lastSyncEl.textContent = `Jam ESP32: ${state.espDevice.time} WIB`;
+        lastSyncEl.style.color = "var(--status-on)";
+        if (diagNtpEl) diagNtpEl.textContent = `Tersinkron (${state.espDevice.time})`;
+      } else if (state.espOnline === false) {
+        lastSyncEl.textContent = "ESP32 Offline";
+        lastSyncEl.style.color = "var(--warn-text)";
+        if (diagNtpEl) diagNtpEl.textContent = "ESP32 Offline";
+      } else if (state.espDevice.ntpSynced === false) {
+        lastSyncEl.textContent = "NTP ESP32 belum sinkron!";
+        lastSyncEl.style.color = "var(--warn-text)";
+        if (diagNtpEl) diagNtpEl.textContent = "Belum tersinkron";
+      }
+
+      if (badge) {
+        if (isWifiOk) {
+          badge.className = "wifi-status-pill ok";
+          badge.textContent = `● Terhubung (${state.espDevice.ssid})`;
+        } else {
+          badge.className = "wifi-status-pill off";
+          badge.textContent = "○ Tidak Terhubung WiFi / Offline";
+        }
+      }
+      if (wmSsid) wmSsid.textContent = isWifiOk ? state.espDevice.ssid : "Tidak terhubung";
+      if (wmIp) wmIp.textContent = isWifiOk ? state.espDevice.ip : "-";
+      if (wmRssi) wmRssi.textContent = isWifiOk ? `${state.espDevice.rssi} dBm` : "-";
+      if (wmAp) wmAp.textContent = isWifiOk ? "Mati (Normal)" : "Aktif: ESP32_Relay_Setup";
+
+      updateConnHeaderLabel();
+    }
+
+    function updateConnHeaderLabel() {
+      const dot = document.getElementById("connDot");
+      const label = document.getElementById("connText");
+      dot.className = "dot";
+
+      if (!state.connected) {
+        dot.classList.add("error");
+        label.textContent = "Broker Terputus";
+      } else if (state.espOnline === true) {
+        dot.classList.add("online");
+        label.textContent = `ESP32 Online (${state.espDevice.ssid || "WiFi"})`;
+      } else if (state.espOnline === false) {
+        dot.classList.add("error");
+        label.textContent = "Broker OK • ESP32 Offline";
+      } else {
+        label.textContent = "Broker OK • Cek ESP32...";
+      }
+    }
+
+    /* ==========================================================================
+       WIFI MANAGER (MQTT & WEB SERIAL)
+       ========================================================================== */
+    function togglePassVisibility(inputId) {
+      const el = document.getElementById(inputId);
+      if (el) el.type = (el.type === "password") ? "text" : "password";
+    }
+
+    function scanWifiMqtt() {
+      if (!ensureConnected()) return;
+      if (state.espOnline !== true) {
+        showToast("ESP32 sedang offline. Gunakan Opsi 2 (Hotspot / Kabel USB) di bawah.");
+        return;
+      }
+      document.getElementById("wifiScanResults").innerHTML = `<span style="font-size:0.78rem; color:var(--text-muted);">Memindai jaringan WiFi di sekitar ESP32...</span>`;
+      mqttClient.publish(`${state.topic}/meta/wifi/scan`, "SCAN", { qos: 1 });
+    }
+
+    function renderWifiScanList() {
+      const box = document.getElementById("wifiScanResults");
+      if (!box) return;
+      if (state.scannedWifi.length === 0) {
+        box.innerHTML = `<span style="font-size:0.78rem; color:var(--text-muted);">Tidak ada jaringan WiFi ditemukan.</span>`;
+        return;
+      }
+      box.innerHTML = state.scannedWifi.map((net, idx) => `
+        <button type="button" class="wifi-net-chip" onclick="selectScannedWifi(${idx})">
+          📶 ${escapeHTML(net.ssid)} (${net.rssi} dBm) ${net.enc ? "🔒" : ""}
+        </button>
+      `).join("");
+    }
+
+    function selectScannedWifi(idx) {
+      const net = state.scannedWifi[idx];
+      if (!net) return;
+      document.getElementById("wmNewSsid").value = net.ssid;
+      document.getElementById("wmNewPass").focus();
+      showToast(`WiFi "${net.ssid}" dipilih. Masukkan password lalu klik Simpan.`);
+    }
+
+    function sendWifiViaMqtt() {
+      if (!ensureConnected()) return;
+      if (state.espOnline !== true) {
+        showToast("ESP32 offline! Gunakan Portal Hotspot 192.168.4.1 atau Kabel USB.");
+        return;
+      }
+      const ssid = document.getElementById("wmNewSsid").value.trim();
+      const pass = document.getElementById("wmNewPass").value;
+      if (!ssid) {
+        showToast("Masukkan Nama WiFi (SSID) terlebih dahulu");
+        return;
+      }
+      mqttClient.publish(`${state.topic}/meta/wifi/set`, JSON.stringify({ ssid, pass }), { qos: 1 });
+      addLog("SYS", `Mengirim konfigurasi WiFi baru "${ssid}" ke ESP32.`);
+      showToast(`Mengirim WiFi "${ssid}"... ESP32 akan menyambung ulang.`);
+    }
+
+    async function sendWifiViaUsb() {
+      if (!("serial" in navigator)) {
+        showToast("Browser ini belum mendukung USB Web Serial. Gunakan Chrome/Edge di PC atau Portal 192.168.4.1 di HP.");
+        return;
+      }
+      const ssid = document.getElementById("wmNewSsid").value.trim();
+      const pass = document.getElementById("wmNewPass").value;
+      if (!ssid) {
+        showToast("Isi kolom Nama WiFi (SSID) Baru di atas terlebih dahulu");
+        document.getElementById("wmNewSsid").focus();
+        return;
+      }
+
+      let port = null;
+      try {
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 115200 });
+        const writer = port.writable.getWriter();
+        const cmd = "WIFI_SET:" + JSON.stringify({ ssid, pass }) + "\n";
+        await writer.write(new TextEncoder().encode(cmd));
+        writer.releaseLock();
+        await port.close();
+        addLog("SYS", `WiFi "${ssid}" dikirim ke ESP32 via Kabel USB.`);
+        showToast(`Berhasil! WiFi "${ssid}" dikirim ke ESP32 via USB.`);
+      } catch (err) {
+        if (err && err.name !== "NotFoundError") {
+          showToast("Gagal mengirim via USB: " + err.message);
+        }
+        try { if (port) await port.close(); } catch (e) {}
+      }
+    }
+
+    /* ==========================================================================
+       JADWAL & TIMER
        ========================================================================== */
     function queueScheduleAutoSave(ch, immediate) {
       const idx = ch - 1;
@@ -1531,6 +1795,7 @@
       showSyncBadge(ch, "saving");
 
       clearTimeout(autoSaveTimers[idx]);
+      clearTimeout(scheduleAckTimers[idx]);
       const delay = immediate ? 0 : 700;
 
       autoSaveTimers[idx] = setTimeout(() => {
@@ -1553,9 +1818,14 @@
           off: sch.off,
           days: Number(sch.days) & 127
         };
-        mqttClient.publish(`${state.topic}/relay${ch}/schedule/set`, JSON.stringify(payload));
-        showSyncBadge(ch, "saved");
-        addLog(ch, `Jadwal ${state.names[idx]} tersimpan (${payload.enabled ? "Aktif" : "Nonaktif"}: ${payload.on}–${payload.off}, ${formatDaysLabel(payload.days)}).`);
+
+        mqttClient.publish(`${state.topic}/relay${ch}/schedule/set`, JSON.stringify(payload), { qos: 1 });
+        addLog(ch, `Mengirim jadwal ${state.names[idx]} (${payload.enabled ? "Aktif" : "Nonaktif"}: ${payload.on}–${payload.off}, ${formatDaysLabel(payload.days)}).`);
+
+        scheduleAckTimers[idx] = setTimeout(() => {
+          showSyncBadge(ch, "warn");
+          showToast("ESP32 belum membalas. Periksa status WiFi ESP32 atau Topik Dasar.");
+        }, 5000);
       }, delay);
     }
 
@@ -1598,13 +1868,12 @@
       state.schedules[idx].enabled = true;
       if (state.schedules[idx].days === 0) state.schedules[idx].days = 127;
       queueScheduleAutoSave(ch, true);
-      showToast(`Preset ${onTime}–${offTime} aktif di ${state.names[idx]}`);
+      showToast(`Preset ${onTime}–${offTime} dikirim ke ${state.names[idx]}`);
     }
 
     function toggleDayBit(ch, dayIdx) {
       if (state.safeMode) return;
-      const idx = ch - 1;
-      state.schedules[idx].days ^= (1 << dayIdx);
+      state.schedules[ch - 1].days ^= (1 << dayIdx);
       queueScheduleAutoSave(ch, false);
     }
 
@@ -1614,24 +1883,20 @@
       queueScheduleAutoSave(ch, true);
     }
 
-    // --- TIMER CEPAT (COUNTDOWN + SINKRON RELAY LANGSUNG) ---
     function publishTimer(ch, durationSec, targetState, autoSwitchNow) {
       if (state.safeMode || !ensureConnected()) return false;
 
-      // 1. Kirim perintah sakelar langsung ke /cmd agar relay & status langsung berubah
       if (durationSec > 0 && autoSwitchNow) {
         const immediateState = !targetState;
-        const immediateCmd = immediateState ? "ON" : "OFF";
-        mqttClient.publish(`${state.topic}/relay${ch}/cmd`, immediateCmd);
+        mqttClient.publish(`${state.topic}/relay${ch}/cmd`, immediateState ? "ON" : "OFF", { qos: 1 });
       }
 
-      // 2. Kirim konfigurasi timer ke ESP32 (/timer/set)
       const payload = {
         durationSec: durationSec,
         targetState: Boolean(targetState),
         autoSwitchNow: Boolean(autoSwitchNow)
       };
-      mqttClient.publish(`${state.topic}/relay${ch}/timer/set`, JSON.stringify(payload));
+      mqttClient.publish(`${state.topic}/relay${ch}/timer/set`, JSON.stringify(payload), { qos: 1 });
       return true;
     }
 
@@ -1680,22 +1945,13 @@
 
     function cancelTimer(ch) {
       if (!publishTimer(ch, 0, false, false)) return;
-      state.timers[ch - 1] = {
-        active: false,
-        remainingSec: 0,
-        targetState: false,
-        endAt: 0,
-        espSynced: false
-      };
+      state.timers[ch - 1] = { active: false, remainingSec: 0, targetState: false, endAt: 0, espSynced: false };
       saveTimersToStorage();
       updateSingleTimerUI(ch - 1);
       addLog(ch, `Timer ${state.names[ch - 1]} dibatalkan.`);
       showToast("Timer dibatalkan");
     }
 
-    /* ==========================================================================
-       MATRIKS JADWAL (TAB 2)
-       ========================================================================== */
     function renderScheduleTable() {
       const tbody = document.getElementById("scheduleTableBody");
       let html = "";
@@ -1780,7 +2036,7 @@
     }
 
     /* ==========================================================================
-       LOG AKTIVITAS (TAB 3)
+       LOG & PENGATURAN
        ========================================================================== */
     function addLog(channelTag, message) {
       state.logs.unshift({
@@ -1843,9 +2099,6 @@
       showToast("File CSV berhasil diunduh");
     }
 
-    /* ==========================================================================
-       PENGATURAN & DIAGNOSTIK (TAB 4)
-       ========================================================================== */
     function renderSettings() {
       const nameGrid = document.getElementById("nameEditGrid");
       nameGrid.innerHTML = state.names.map((nm, idx) => `
@@ -1858,7 +2111,7 @@
       document.getElementById("cfgTopic").value = state.topic;
       document.getElementById("cfgBroker").value = state.broker;
       document.getElementById("diagClientId").textContent = state.clientId;
-      document.getElementById("diagTz").textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Jakarta";
+      updateEspWifiStatusUI();
       updateThemeUI();
 
       const pinBody = document.getElementById("pinoutTableBody");
@@ -1885,14 +2138,14 @@
       renderSettings();
 
       if (mqttClient && state.connected) {
-        mqttClient.publish(`${state.topic}/meta/names`, JSON.stringify(newNames), { retain: true });
+        mqttClient.publish(`${state.topic}/meta/names`, JSON.stringify(newNames), { retain: true, qos: 1 });
       }
       addLog("SYS", "Label saluran diperbarui & disinkronkan.");
       showToast("Nama saluran disimpan & disinkronkan");
     }
 
     function saveMqttConfig() {
-      const newTopic = document.getElementById("cfgTopic").value.trim().replace(/\/+$/, "");
+      const newTopic = document.getElementById("cfgTopic").value.trim().replace(/^\/+|\/+$/g, "");
       const newBroker = document.getElementById("cfgBroker").value.trim();
       if (!newTopic || !newBroker) {
         showToast("Topik dan Alamat Broker tidak boleh kosong");
@@ -1927,29 +2180,8 @@
     }
 
     /* ==========================================================================
-       KOMUNIKASI MQTT
+       KOMUNIKASI MQTT & DETEKSI STATUS ESP32
        ========================================================================== */
-    function setConnStatus(statusKey, text) {
-      const dot = document.getElementById("connDot");
-      const label = document.getElementById("connText");
-      const kpiConn = document.getElementById("kpiConn");
-
-      dot.className = "dot";
-      if (statusKey === "online") {
-        dot.classList.add("online");
-        kpiConn.textContent = "Online";
-        kpiConn.style.color = "var(--status-on)";
-      } else if (statusKey === "error") {
-        dot.classList.add("error");
-        kpiConn.textContent = "Terputus";
-        kpiConn.style.color = "var(--warn-text)";
-      } else {
-        kpiConn.textContent = "Menghubungkan";
-        kpiConn.style.color = "var(--text-primary)";
-      }
-      label.textContent = text;
-    }
-
     function connectMQTT() {
       if (mqttClient) {
         try { mqttClient.end(true); } catch (e) {}
@@ -1957,11 +2189,12 @@
       }
 
       state.connected = false;
-      setConnStatus("connecting", "Menghubungkan...");
+      state.espOnline = null;
+      updateEspWifiStatusUI();
       document.getElementById("sidebarTopic").textContent = state.topic;
 
       if (typeof mqtt === "undefined") {
-        setConnStatus("error", "Library MQTT gagal dimuat");
+        showToast("Library MQTT gagal dimuat. Muat ulang halaman.");
         return;
       }
 
@@ -1974,45 +2207,106 @@
           keepalive: 30
         });
       } catch (err) {
-        setConnStatus("error", "Alamat Broker tidak valid");
-        showToast("Gagal inisialisasi broker. Pastikan memakai awalan wss://");
+        showToast("Alamat Broker tidak valid. Pastikan memakai awalan wss://");
         return;
       }
 
       mqttClient.on("connect", () => {
         const wasOffline = !state.connected;
         state.connected = true;
-        setConnStatus("online", "Terhubung (MQTT)");
-        document.getElementById("kpiLastSync").textContent = "Sinkron: " + nowTimeStr();
+        state.espOnline = null;
+        updateEspWifiStatusUI();
 
         for (let i = 1; i <= CHANNEL_COUNT; i++) {
           mqttClient.subscribe(`${state.topic}/relay${i}/status`);
           mqttClient.subscribe(`${state.topic}/relay${i}/schedule/status`);
           mqttClient.subscribe(`${state.topic}/relay${i}/timer/status`);
         }
+        mqttClient.subscribe(`${state.topic}/meta/online`);
+        mqttClient.subscribe(`${state.topic}/meta/device`);
+        mqttClient.subscribe(`${state.topic}/meta/wifi/list`);
+        mqttClient.subscribe(`${state.topic}/meta/wifi/status`);
         mqttClient.subscribe(`${state.topic}/meta/names`);
         mqttClient.subscribe(`${state.topic}/meta/ping`);
+
+        // Jika dalam 4 detik tidak ada status ONLINE dari ESP32, tandai Offline
+        clearTimeout(espWatchdogTimer);
+        espWatchdogTimer = setTimeout(() => {
+          if (state.espOnline === null) {
+            state.espOnline = false;
+            state.espDevice.wifiConnected = false;
+            updateEspWifiStatusUI();
+          }
+        }, 4000);
+
         if (wasOffline) addLog("SYS", `Terhubung ke Broker MQTT (${state.topic}).`);
       });
 
       mqttClient.on("reconnect", () => {
         state.connected = false;
-        setConnStatus("connecting", "Menyambung ulang...");
+        updateEspWifiStatusUI();
       });
 
       mqttClient.on("offline", () => {
         state.connected = false;
-        setConnStatus("error", "Terputus (Offline)");
+        updateEspWifiStatusUI();
       });
 
       mqttClient.on("error", () => {
         state.connected = false;
-        setConnStatus("error", "Gagal Terhubung");
+        updateEspWifiStatusUI();
       });
 
       mqttClient.on("message", (topic, payload) => {
         const msg = payload.toString();
-        document.getElementById("kpiLastSync").textContent = "Pembaruan: " + nowTimeStr();
+
+        if (topic === `${state.topic}/meta/online`) {
+          clearTimeout(espWatchdogTimer);
+          const nextOnline = (msg === "ONLINE");
+          if (state.espOnline !== nextOnline) {
+            addLog("SYS", nextOnline ? "ESP32 terhubung (ONLINE)." : "ESP32 terputus (OFFLINE).");
+          }
+          state.espOnline = nextOnline;
+          if (!nextOnline) state.espDevice.wifiConnected = false;
+          updateEspWifiStatusUI();
+          return;
+        }
+
+        if (topic === `${state.topic}/meta/device`) {
+          try {
+            const dev = JSON.parse(msg);
+            if (dev && typeof dev === "object") {
+              if (state.espOnline === null) state.espOnline = Boolean(dev.wifiConnected);
+              state.espDevice = {
+                wifiConnected: Boolean(dev.wifiConnected),
+                ssid: String(dev.ssid || "-"),
+                ip: String(dev.ip || "-"),
+                rssi: Number(dev.rssi) || 0,
+                apActive: Boolean(dev.apActive),
+                ntpSynced: Boolean(dev.ntpSynced),
+                time: String(dev.time || "--:--:--")
+              };
+              updateEspWifiStatusUI();
+            }
+          } catch (e) {}
+          return;
+        }
+
+        if (topic === `${state.topic}/meta/wifi/list`) {
+          try {
+            const list = JSON.parse(msg);
+            if (Array.isArray(list)) {
+              state.scannedWifi = list;
+              renderWifiScanList();
+            }
+          } catch (e) {}
+          return;
+        }
+
+        if (topic === `${state.topic}/meta/wifi/status`) {
+          showToast("ESP32 sedang mencoba berpindah ke WiFi baru...");
+          return;
+        }
 
         if (topic === `${state.topic}/meta/ping` && state.pingSentAt > 0) {
           const rtt = Math.round(performance.now() - state.pingSentAt);
@@ -2041,6 +2335,10 @@
         for (let i = 0; i < CHANNEL_COUNT; i++) {
           const ch = i + 1;
           if (topic === `${state.topic}/relay${ch}/status`) {
+            if (cmdAckTimers[i]) {
+              clearTimeout(cmdAckTimers[i]);
+              cmdAckTimers[i] = null;
+            }
             const nextState = (msg === "ON");
             if (state.relays[i] !== nextState) {
               addLog(ch, `${state.names[i]} berubah menjadi ${nextState ? "MENYALA" : "MATI"}.`);
@@ -2058,6 +2356,11 @@
                   off: validTime.test(data.off) ? data.off : "18:00",
                   days: typeof data.days === "number" ? (data.days & 127) : 127
                 };
+                if (scheduleAckTimers[i]) {
+                  clearTimeout(scheduleAckTimers[i]);
+                  scheduleAckTimers[i] = null;
+                  showSyncBadge(ch, "saved");
+                }
                 updateSingleScheduleUI(i);
               }
             } catch (e) {}
@@ -2078,13 +2381,7 @@
                   saveTimersToStorage();
                   updateSingleTimerUI(i);
                 } else if (state.timers[i].espSynced) {
-                  state.timers[i] = {
-                    active: false,
-                    remainingSec: 0,
-                    targetState: false,
-                    endAt: 0,
-                    espSynced: false
-                  };
+                  state.timers[i] = { active: false, remainingSec: 0, targetState: false, endAt: 0, espSynced: false };
                   saveTimersToStorage();
                   updateSingleTimerUI(i);
                 }
@@ -2097,7 +2394,7 @@
 
     function ensureConnected() {
       if (!mqttClient || !state.connected) {
-        showToast("Koneksi ke server belum siap. Mohon tunggu sebentar.");
+        showToast("Koneksi browser ke Broker MQTT belum siap.");
         return false;
       }
       return true;
@@ -2105,13 +2402,28 @@
 
     function toggleRelay(ch) {
       if (state.safeMode || !ensureConnected()) return;
-      const nextCmd = state.relays[ch - 1] ? "OFF" : "ON";
-      mqttClient.publish(`${state.topic}/relay${ch}/cmd`, nextCmd);
+      const idx = ch - 1;
+      const nextCmd = state.relays[idx] ? "OFF" : "ON";
+
+      const btn = document.getElementById(`toggle-${ch}`);
+      if (btn) {
+        btn.classList.add("pending");
+        btn.textContent = "MENGIRIM...";
+      }
+
+      mqttClient.publish(`${state.topic}/relay${ch}/cmd`, nextCmd, { qos: 1 });
+
+      clearTimeout(cmdAckTimers[idx]);
+      cmdAckTimers[idx] = setTimeout(() => {
+        updateSingleRelayUI(idx);
+        if (state.espOnline !== true) {
+          showToast("ESP32 sedang OFFLINE atau Topik Dasar tidak sama! Cek status WiFi ESP32.");
+        } else {
+          showToast(`Saluran ${ch} tidak merespons. Cek koneksi ESP32.`);
+        }
+      }, 3500);
     }
 
-    /* ==========================================================================
-       MODAL KONFIRMASI KONTROL MASSAL
-       ========================================================================== */
     function confirmBulkAction(turnOn) {
       if (state.safeMode || !ensureConnected()) return;
 
@@ -2126,7 +2438,7 @@
       confirmBtn.onclick = function () {
         const cmd = turnOn ? "ON" : "OFF";
         for (let i = 1; i <= CHANNEL_COUNT; i++) {
-          mqttClient.publish(`${state.topic}/relay${i}/cmd`, cmd);
+          mqttClient.publish(`${state.topic}/relay${i}/cmd`, cmd, { qos: 1 });
         }
         addLog("SYS", `Perintah massal: ${turnOn ? "Nyalakan Semua" : "Matikan Semua"} dikirim.`);
         showToast(turnOn ? "Perintah nyalakan semua dikirim" : "Perintah matikan semua dikirim");
@@ -2143,9 +2455,6 @@
       if (e.target === this) closeModal();
     });
 
-    /* ==========================================================================
-       JAM REAL-TIME & HITUNG MUNDUR AKURAT TIAP DETIK
-       ========================================================================== */
     function startTickers() {
       const clockEl = document.getElementById("liveClock");
       const tick = () => {
@@ -2169,9 +2478,8 @@
               saveTimersToStorage();
               updateSingleTimerUI(i);
 
-              // Fallback jika ESP32 belum mendukung timer/set
               if (!wasEspSynced && mqttClient && state.connected) {
-                mqttClient.publish(`${state.topic}/relay${i + 1}/cmd`, targetCmd);
+                mqttClient.publish(`${state.topic}/relay${i + 1}/cmd`, targetCmd, { qos: 1 });
                 addLog(i + 1, `Timer ${state.names[i]} selesai -> perintah ${targetCmd === "ON" ? "MENYALA" : "MATI"} dikirim.`);
                 showToast(`Timer ${state.names[i]} selesai`);
               }
