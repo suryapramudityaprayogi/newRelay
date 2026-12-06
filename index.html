@@ -3,60 +3,60 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Smart Relay Control</title>
+  <title>Kontrol Relay Pintar</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     :root {
-      --bg: #09090b;
-      --card: #18181b;
-      --border: #27272a;
-      --text: #fafafa;
-      --muted: #a1a1aa;
-      --accent: #3b82f6;
-      --on: #10b981;
-      --off: #3f3f46;
+      --latar: #09090b;
+      --kartu: #18181b;
+      --garis: #27272a;
+      --teks: #fafafa;
+      --redup: #a1a1aa;
+      --aksen: #3b82f6;
+      --nyala: #10b981;
+      --mati: #3f3f46;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      background: var(--latar);
+      color: var(--teks);
       display: flex;
       justify-content: center;
       padding: 24px 16px;
       min-height: 100vh;
     }
-    .container { width: 100%; max-width: 440px; }
+    .wadah { width: 100%; max-width: 440px; }
     header { text-align: center; margin-bottom: 24px; }
     header h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; }
-    .conn {
+    .status-koneksi {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       font-size: 0.8rem;
-      color: var(--muted);
-      background: var(--card);
+      color: var(--redup);
+      background: var(--kartu);
       padding: 6px 12px;
       border-radius: 99px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--garis);
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #eab308; }
-    .dot.connected { background: var(--on); box-shadow: 0 0 8px var(--on); }
-    .card {
-      background: var(--card);
+    .titik { width: 8px; height: 8px; border-radius: 50%; background: #eab308; }
+    .titik.terhubung { background: var(--nyala); box-shadow: 0 0 8px var(--nyala); }
+    .kartu {
+      background: var(--kartu);
       padding: 18px;
       border-radius: 16px;
       margin-bottom: 14px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--garis);
     }
-    .header-row {
+    .baris-atas {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 14px;
     }
-    .header-row h3 { font-size: 1.05rem; font-weight: 600; }
-    .toggle-btn {
+    .baris-atas h3 { font-size: 1.05rem; font-weight: 600; }
+    .tombol-sakelar {
       padding: 10px 20px;
       font-size: 0.85rem;
       font-weight: 700;
@@ -67,43 +67,43 @@
       transition: all 0.2s ease;
       min-width: 105px;
     }
-    .toggle-btn:active { transform: scale(0.95); }
-    .toggle-btn.off { background: var(--off); color: #d4d4d8; }
-    .toggle-btn.on { background: var(--on); box-shadow: 0 0 16px rgba(16, 185, 129, 0.35); }
-    .schedule-box {
-      background: var(--bg);
+    .tombol-sakelar:active { transform: scale(0.95); }
+    .tombol-sakelar.mati { background: var(--mati); color: #d4d4d8; }
+    .tombol-sakelar.nyala { background: var(--nyala); box-shadow: 0 0 16px rgba(16, 185, 129, 0.35); }
+    .kotak-jadwal {
+      background: var(--latar);
       padding: 12px;
       border-radius: 12px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--garis);
       font-size: 0.85rem;
     }
-    .sch-toggle {
+    .centang-jadwal {
       display: flex;
       align-items: center;
       gap: 8px;
       cursor: pointer;
-      color: var(--muted);
+      color: var(--redup);
       font-weight: 500;
     }
-    .sch-row {
+    .baris-jadwal {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
       margin-top: 10px;
     }
-    .time-group { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+    .grup-waktu { display: flex; align-items: center; gap: 6px; color: var(--redup); }
     input[type="time"] {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
+      background: var(--kartu);
+      color: var(--teks);
+      border: 1px solid var(--garis);
       padding: 6px 8px;
       border-radius: 8px;
       font-family: inherit;
       font-size: 0.85rem;
     }
-    .save-btn {
-      background: var(--accent);
+    .tombol-simpan {
+      background: var(--aksen);
       color: white;
       border: none;
       padding: 8px 14px;
@@ -113,95 +113,26 @@
       font-size: 0.85rem;
       transition: 0.15s;
     }
-    .save-btn:active { transform: scale(0.95); }
+    .tombol-simpan:active { transform: scale(0.95); }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="wadah">
     <header>
-      <h2>Smart Relay Control</h2>
-      <div class="conn">
-        <span id="connDot" class="dot"></span>
-        <span id="connText">Menghubungkan...</span>
+      <h2>Kontrol Relay Pintar</h2>
+      <div class="status-koneksi">
+        <span id="titikKoneksi" class="titik"></span>
+        <span id="teksKoneksi">Menghubungkan ke server...</span>
       </div>
     </header>
-    <div id="relayList"></div>
+    <div id="daftarRelay"></div>
   </div>
 
   <script>
-    // HARUS SAMA PERSIS dengan BASE_TOPIC di kode ESP32
-    const BASE_TOPIC = "TOPIK_UNIK_ANDA";
-    const client = mqtt.connect("wss://broker.hivemq.com:8884/mqtt");
-    const relayStates = [false, false, false, false];
+    // --- KONFIGURASI UTAMA ---
+    // Ubah TOPIK_DASAR agar sama persis dengan BASE_TOPIC di kode ESP32 Anda
+    const TOPIK_DASAR   = "TOPIK_UNIK_ANDA";
+    const ALAMAT_BROKER = "wss://broker.hivemq.com:8884/mqtt";
+    const JUMLAH_RELAY  = 4;
 
-    const relayList = document.getElementById("relayList");
-    for (let i = 1; i <= 4; i++) {
-      relayList.innerHTML += `
-        <div class="card">
-          <div class="header-row">
-            <h3>Relay ${i}</h3>
-            <button id="btn-${i}" class="toggle-btn off" onclick="toggleRelay(${i})">MATI</button>
-          </div>
-          <div class="schedule-box">
-            <label class="sch-toggle">
-              <input type="checkbox" id="en-${i}"> Aktifkan Jadwal Harian
-            </label>
-            <div class="sch-row">
-              <div class="time-group">ON <input type="time" id="on-${i}" value="06:00"></div>
-              <div class="time-group">OFF <input type="time" id="off-${i}" value="18:00"></div>
-              <button class="save-btn" onclick="simpanJadwal(${i})">Simpan</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    client.on("connect", () => {
-      document.getElementById("connDot").classList.add("connected");
-      document.getElementById("connText").innerText = "Terhubung ke MQTT";
-      for (let i = 1; i <= 4; i++) {
-        client.subscribe(`${BASE_TOPIC}/relay${i}/status`);
-        client.subscribe(`${BASE_TOPIC}/relay${i}/schedule/status`);
-      }
-    });
-
-    client.on("offline", () => {
-      document.getElementById("connDot").classList.remove("connected");
-      document.getElementById("connText").innerText = "Terputus, menghubungkan ulang...";
-    });
-
-    client.on("message", (topic, message) => {
-      const msg = message.toString();
-      for (let i = 1; i <= 4; i++) {
-        if (topic === `${BASE_TOPIC}/relay${i}/status`) {
-          const isOn = (msg === "ON");
-          relayStates[i - 1] = isOn;
-          const btn = document.getElementById(`btn-${i}`);
-          btn.innerText = isOn ? "MENYALA" : "MATI";
-          btn.className = isOn ? "toggle-btn on" : "toggle-btn off";
-        } else if (topic === `${BASE_TOPIC}/relay${i}/schedule/status`) {
-          const data = JSON.parse(msg);
-          document.getElementById(`en-${i}`).checked = data.enabled;
-          document.getElementById(`on-${i}`).value = data.on;
-          document.getElementById(`off-${i}`).value = data.off;
-        }
-      }
-    });
-
-    function toggleRelay(ch) {
-      const nextCmd = relayStates[ch - 1] ? "OFF" : "ON";
-      client.publish(`${BASE_TOPIC}/relay${ch}/cmd`, nextCmd);
-    }
-
-    function simpanJadwal(ch) {
-      const payload = {
-        enabled: document.getElementById(`en-${ch}`).checked,
-        on: document.getElementById(`on-${ch}`).value,
-        off: document.getElementById(`off-${ch}`).value
-      };
-      client.publish(`${BASE_TOPIC}/relay${ch}/schedule/set`, JSON.stringify(payload));
-      alert(`Jadwal Relay ${ch} berhasil disimpan!`);
-    }
-  </script>
-</body>
-</html>
+    const klien = mqtt.connect(ALAMAT_BROKER
