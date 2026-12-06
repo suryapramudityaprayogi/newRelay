@@ -7,45 +7,54 @@
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';"></script>
   <style>
     :root {
-      --bg: #0c0e13;
-      --bg-elev: #141720;
-      --bg-card: #181c26;
-      --bg-input: #10131a;
-      --border: #262b38;
+      --bg: #0b0d12;
+      --bg-elev: #11131a;
+      --bg-card: #151821;
+      --bg-inset: #0e1016;
+      --bg-input: #0d0f15;
+      --border: #232734;
+      --border-soft: #1d212d;
       --text: #eef1f7;
-      --muted: #8b93a7;
-      --gold: #d4af63;
-      --gold-soft: rgba(212, 175, 99, 0.14);
-      --gold-text: #14120c;
+      --muted: #8c94a8;
+      --gold: #d6b36c;
+      --gold-2: #c29a4b;
+      --gold-soft: rgba(214, 179, 108, 0.14);
+      --gold-border: rgba(214, 179, 108, 0.42);
+      --gold-text: #15120a;
       --green: #38c172;
-      --green-soft: rgba(56, 193, 114, 0.15);
-      --red: #ef5350;
-      --red-soft: rgba(239, 83, 80, 0.15);
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --green-soft: rgba(56, 193, 114, 0.14);
+      --red: #eb6361;
+      --red-soft: rgba(235, 99, 97, 0.12);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
     }
 
     html[data-theme="light"] {
-      --bg: #f3f5f9;
+      --bg: #f2f4f8;
       --bg-elev: #ffffff;
       --bg-card: #ffffff;
-      --bg-input: #f7f8fb;
-      --border: #dde2ec;
+      --bg-inset: #f7f9fc;
+      --bg-input: #f6f8fb;
+      --border: #dfe4ee;
+      --border-soft: #eaeef5;
       --text: #161922;
-      --muted: #646d82;
-      --gold: #b88c32;
-      --gold-soft: rgba(184, 140, 50, 0.13);
+      --muted: #646e84;
+      --gold: #c69b43;
+      --gold-2: #ab822f;
+      --gold-soft: rgba(198, 155, 67, 0.14);
+      --gold-border: rgba(198, 155, 67, 0.45);
       --gold-text: #ffffff;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      line-height: 1.45;
     }
 
     /* TOPBAR */
@@ -56,13 +65,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 20px;
+      padding: 0 22px;
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 40;
       gap: 12px;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .menu-btn {
       display: none;
       background: var(--bg-card);
@@ -72,62 +81,70 @@
       border-radius: 10px;
       cursor: pointer;
       font-size: 18px;
+      flex-shrink: 0;
     }
     .logo {
       width: 38px; height: 38px;
-      border-radius: 10px;
-      background: var(--gold);
-      color: var(--gold-text);
+      border-radius: 11px;
+      background: linear-gradient(135deg, #e2c27f, var(--gold-2));
+      color: #14110a;
       display: grid; place-items: center;
       font-weight: 800; font-size: 18px;
       flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(214, 179, 108, 0.25);
     }
-    .brand-title { font-weight: 700; font-size: 15px; line-height: 1.2; }
+    .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
     .status-line {
       display: flex; align-items: center; gap: 7px;
       font-size: 12px; color: var(--muted); margin-top: 2px;
     }
     .dot {
       width: 8px; height: 8px; border-radius: 50%;
-      background: var(--red); display: inline-block;
+      background: var(--red); display: inline-block; flex-shrink: 0;
     }
     .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
-    .dot.warn { background: #f59e0b; }
+    .dot.warn { background: #e89b3c; box-shadow: 0 0 6px rgba(232, 155, 60, 0.6); }
 
     .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill {
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 7px 12px;
-      border-radius: 10px;
+      padding: 7px 13px;
+      border-radius: 11px;
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      transition: 0.15s;
     }
-    .pill.locked { border-color: var(--gold); background: var(--gold-soft); color: var(--gold); }
+    .pill:hover { border-color: var(--gold-border); }
+    .pill.locked {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
 
-    /* LAYOUT */
+    /* SHELL & SIDEBAR */
     .layout { display: flex; flex: 1; }
     .sidebar {
-      width: 245px;
+      width: 248px;
       background: var(--bg-elev);
       border-right: 1px solid var(--border);
       padding: 18px 14px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
     .nav-label {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.09em;
       color: var(--muted);
-      padding: 12px 10px 6px;
+      padding: 12px 12px 6px;
       text-transform: uppercase;
     }
     .nav-item {
@@ -136,33 +153,34 @@
       background: transparent;
       border: 1px solid transparent;
       color: var(--muted);
-      padding: 10px 12px;
-      border-radius: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
       display: flex; align-items: center; gap: 10px;
-      transition: 0.15s;
+      transition: 0.16s ease;
     }
     .nav-item:hover { background: var(--bg-card); color: var(--text); }
     .nav-item.active {
-      background: var(--gold-soft);
-      border-color: rgba(212, 175, 99, 0.45);
-      color: var(--gold);
+      background: linear-gradient(135deg, #dec07f, #c49c4e);
+      color: #151209;
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 6px 18px rgba(214, 179, 108, 0.22);
     }
     .topic-box {
-      margin-top: auto;
-      padding: 12px;
-      border-radius: 10px;
-      background: var(--bg-card);
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-inset);
       border: 1px solid var(--border);
       font-size: 12px;
     }
-    .topic-box span { display: block; color: var(--muted); margin-bottom: 4px; }
-    .topic-box code { color: var(--gold); font-weight: 700; word-break: break-all; }
+    .topic-box span { display: block; color: var(--muted); margin-bottom: 3px; font-size: 11px; }
+    .topic-box code { color: var(--text); font-weight: 700; word-break: break-all; font-family: ui-monospace, SFMono-Regular, monospace; }
 
     /* MAIN */
-    .main { flex: 1; padding: 22px; max-width: 1250px; width: 100%; margin: 0 auto; }
+    .main { flex: 1; padding: 24px 26px; max-width: 1280px; width: 100%; margin: 0 auto; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
@@ -170,134 +188,227 @@
       display: flex; justify-content: space-between; align-items: center;
       flex-wrap: wrap; gap: 12px; margin-bottom: 18px;
     }
-    .section-head h2 { font-size: 19px; font-weight: 700; }
+    .section-head h2 { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
     .section-head p { font-size: 13px; color: var(--muted); margin-top: 2px; }
 
+    /* BUTTONS */
     .btn {
-      padding: 9px 15px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--bg-card); color: var(--text);
+      padding: 9px 16px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-inset); color: var(--text);
       font-size: 13px; font-weight: 600; cursor: pointer;
       transition: 0.15s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .btn:hover { filter: brightness(1.08); }
+    .btn:hover { border-color: var(--gold-border); filter: brightness(1.06); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-gold { background: var(--gold); color: var(--gold-text); border-color: var(--gold); }
+    .btn-gold {
+      background: linear-gradient(135deg, #dec07f, #c79f50);
+      color: #151209;
+      border-color: transparent;
+      font-weight: 700;
+    }
     .btn-green { background: var(--green-soft); color: var(--green); border-color: rgba(56,193,114,0.35); }
-    .btn-red { background: var(--red-soft); color: var(--red); border-color: rgba(239,83,80,0.35); }
+    .btn-red { background: var(--red-soft); color: var(--red); border-color: rgba(235,99,97,0.35); }
 
     /* CARDS & GRIDS */
     .grid { display: grid; gap: 16px; }
-    .grid-cards { grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); }
-    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
-    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+    .grid-cards { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
 
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
+      border-radius: 16px;
+      padding: 20px;
       box-shadow: var(--shadow);
     }
 
-    /* RELAY CARD */
-    .relay-card { display: flex; flex-direction: column; gap: 14px; }
-    .relay-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .relay-id { display: flex; align-items: center; gap: 10px; }
-    .relay-ico {
-      width: 40px; height: 40px; border-radius: 11px;
-      background: var(--bg-input); border: 1px solid var(--border);
-      display: grid; place-items: center; font-size: 20px;
+    /* QUICK STATUS STRIP (PANEL KONTROL) */
+    .control-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
     }
-    .relay-name { font-weight: 700; font-size: 15px; }
+    .control-meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+    .control-meta strong { color: var(--text); }
+
+    /* RELAY CARD */
+    .relay-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .relay-card.card-on {
+      border-color: var(--gold-border);
+      box-shadow: 0 10px 28px rgba(214, 179, 108, 0.12);
+    }
+    .relay-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .relay-id { display: flex; align-items: center; gap: 12px; }
+    .relay-ico {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--bg-inset); border: 1px solid var(--border);
+      display: grid; place-items: center; font-size: 21px;
+      transition: 0.2s;
+    }
+    .relay-card.card-on .relay-ico {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+    }
+    .relay-name { font-weight: 700; font-size: 15.5px; }
     .relay-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
     .badge {
-      font-size: 11px; font-weight: 700; padding: 4px 9px;
+      font-size: 11.5px; font-weight: 700; padding: 5px 11px;
       border-radius: 99px; border: 1px solid var(--border);
+      white-space: nowrap;
     }
     .badge-on { background: var(--green-soft); color: var(--green); border-color: rgba(56,193,114,0.35); }
-    .badge-off { background: var(--bg-input); color: var(--muted); }
-    .badge-err { background: var(--red-soft); color: var(--red); border-color: rgba(239,83,80,0.35); }
+    .badge-off { background: var(--bg-inset); color: var(--muted); }
+    .badge-err { background: var(--red-soft); color: var(--red); border-color: rgba(235,99,97,0.35); }
 
     .power-btn {
-      width: 100%; padding: 12px; border-radius: 11px; font-weight: 700; font-size: 14px;
-      cursor: pointer; border: 1px solid var(--border);
-      background: var(--bg-input); color: var(--text);
-      transition: 0.15s;
+      width: 100%; padding: 13px 16px; border-radius: 12px;
+      font-weight: 700; font-size: 14px; cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-inset); color: var(--text);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: 0.18s;
     }
+    .power-btn:hover:not(:disabled) { border-color: var(--gold-border); }
     .power-btn.is-on {
-      background: var(--gold); color: var(--gold-text); border-color: var(--gold);
+      background: linear-gradient(135deg, #dec07f, #c49c4e);
+      color: #151209;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(214, 179, 108, 0.22);
     }
     .power-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .timer-row {
-      display: flex; gap: 6px; align-items: center;
-      padding-top: 10px; border-top: 1px solid var(--border);
+    .timer-box {
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .preset-chip {
+      flex: 1;
+      min-width: 44px;
+      padding: 5px 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border-radius: 8px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      text-align: center;
+    }
+    .preset-chip:hover { color: var(--gold); border-color: var(--gold-border); }
+
+    .timer-row { display: flex; gap: 6px; align-items: center; }
     .timer-row input, .timer-row select {
       background: var(--bg-input); border: 1px solid var(--border);
-      color: var(--text); border-radius: 8px; padding: 6px 8px; font-size: 12.5px;
+      color: var(--text); border-radius: 9px; padding: 7px 8px; font-size: 12.5px;
     }
 
-    /* INPUTS */
-    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-    .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    /* INPUTS & STATS (WIFI & SETELAN) */
+    .card-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .card-title { font-size: 17px; font-weight: 700; }
+    .card-desc { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+    .stat-box {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stat-box small {
+      display: block; font-size: 11px; color: var(--muted);
+      letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 6px; font-weight: 600;
+    }
+    .stat-box strong { font-size: 15px; font-weight: 700; }
+
+    .info-strip {
+      margin-top: 14px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .info-strip b { color: var(--text); }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 12.5px; font-weight: 600; color: var(--text); }
     .input, select {
-      width: 100%; padding: 9px 12px; border-radius: 10px;
+      width: 100%; padding: 10px 13px; border-radius: 10px;
       background: var(--bg-input); border: 1px solid var(--border);
       color: var(--text); font-size: 13.5px; outline: none;
     }
     .input:focus, select:focus { border-color: var(--gold); }
 
-    .stat-box {
-      background: var(--bg-input); border: 1px solid var(--border);
-      border-radius: 11px; padding: 12px 14px;
-    }
-    .stat-box small { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
-    .stat-box strong { font-size: 14.5px; }
-
     /* DAYS CHECKBOX */
     .days-wrap { display: flex; gap: 6px; flex-wrap: wrap; }
     .day-chip {
-      padding: 5px 9px; border-radius: 8px; font-size: 12px; font-weight: 600;
-      border: 1px solid var(--border); background: var(--bg-input); color: var(--muted);
+      padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--bg-inset); color: var(--muted);
       cursor: pointer; user-select: none;
     }
     .day-chip.on { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
 
     /* LOGS */
     .log-list {
-      max-height: 440px; overflow-y: auto;
+      max-height: 460px; overflow-y: auto;
       display: flex; flex-direction: column; gap: 8px;
     }
     .log-item {
-      padding: 9px 12px; border-radius: 9px;
-      background: var(--bg-input); border: 1px solid var(--border);
+      padding: 10px 13px; border-radius: 10px;
+      background: var(--bg-inset); border: 1px solid var(--border);
       font-size: 12.5px; display: flex; gap: 10px; align-items: baseline;
     }
-    .log-time { color: var(--gold); font-family: monospace; font-size: 12px; flex-shrink: 0; }
+    .log-time { color: var(--gold); font-family: ui-monospace, monospace; font-size: 12px; flex-shrink: 0; }
 
     /* DEV TABLE */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+    th, td { padding: 9px 6px; border-bottom: 1px solid var(--border); text-align: left; }
     th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
     td .input, td select { padding: 6px 8px; font-size: 12.5px; min-width: 68px; }
 
     @media (max-width: 860px) {
       .menu-btn { display: grid; place-items: center; }
       .sidebar {
-        position: fixed; left: -260px; top: 64px; bottom: 0; z-index: 40;
+        position: fixed; left: -260px; top: 64px; bottom: 0; z-index: 50;
         transition: left 0.2s ease;
       }
-      .sidebar.open { left: 0; }
+      .sidebar.open { left: 0; box-shadow: 12px 0 32px rgba(0,0,0,0.5); }
       .main { padding: 16px; }
+      .topbar { padding: 0 14px; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+      <button class="menu-btn" onclick="toggleSidebar()" aria-label="Menu">☰</button>
       <div class="logo">⚡</div>
       <div>
         <div class="brand-title">Konsol Kontrol ESP32</div>
@@ -308,7 +419,7 @@
       </div>
     </div>
     <div class="top-actions">
-      <div class="pill" id="clockPill">--:--:-- WIB</div>
+      <div class="pill" id="clockPill">--.--.-- WIB</div>
       <button class="pill" id="themeBtn" onclick="toggleTheme()">☀️ Terang</button>
       <button class="pill" id="lockBtn" onclick="toggleLock()">🔓 Mode Bebas</button>
     </div>
@@ -320,7 +431,7 @@
       <button class="nav-item active" data-tab="panel" onclick="switchTab('panel', this)">🎛️ Panel Kontrol</button>
       <button class="nav-item" data-tab="schedule" onclick="switchTab('schedule', this)">🕒 Matriks Jadwal</button>
       <button class="nav-item" data-tab="logs" onclick="switchTab('logs', this)">📄 Log Aktivitas</button>
-      <button class="nav-item" data-tab="settings" onclick="switchTab('settings', this)">📶 WiFi & Setelan</button>
+      <button class="nav-item" data-tab="settings" onclick="switchTab('settings', this)">📶 WiFi &amp; Setelan</button>
 
       <div class="nav-label">Lanjutan</div>
       <button class="nav-item" data-tab="dev" onclick="switchTab('dev', this)">&lt;/&gt; Developer</button>
@@ -337,13 +448,23 @@
         <div class="section-head">
           <div>
             <h2>Panel Kontrol Relay</h2>
-            <p>Kendalikan saluran relay dan timer hitung mundur secara real-time.</p>
+            <p>Kendalikan saluran relay dan timer hitung mundur secara langsung.</p>
           </div>
-          <div style="display:flex; gap:8px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-green" onclick="allRelays('ON')">Semua ON</button>
             <button class="btn btn-red" onclick="allRelays('OFF')">Semua OFF</button>
           </div>
         </div>
+
+        <div class="control-banner">
+          <div class="control-meta">
+            <span id="panelConnText">Menunggu status perangkat...</span>
+            <span>•</span>
+            <span>Saluran Aktif: <strong id="activeCountBadge">0 / 4</strong></span>
+          </div>
+          <button class="btn" style="padding:6px 12px; font-size:12px;" onclick="connectMQTT()">↻ Segarkan Koneksi</button>
+        </div>
+
         <div class="grid grid-cards" id="relayGrid"></div>
       </section>
 
@@ -374,34 +495,38 @@
 
       <!-- WIFI & SETELAN -->
       <section class="tab-pane" id="tab-settings">
-        <div class="section-head">
-          <div>
-            <h2>Status Koneksi & Setelan</h2>
-            <p>Pantau telemetri WiFi ESP32, atur label saluran, dan koneksi broker MQTT.</p>
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-head-row">
+            <div>
+              <div class="card-title">Status Koneksi ESP32</div>
+              <div class="card-desc">Telemetri WiFi langsung dari perangkat ESP32 (mode Station murni).</div>
+            </div>
+            <span class="badge badge-err" id="espTeleBadge">○ Tidak Terhubung WiFi / Offline</span>
           </div>
-          <span class="badge badge-err" id="espTeleBadge">○ ESP32 Offline</span>
-        </div>
 
-        <div class="card" style="margin-bottom:16px;">
           <div class="grid grid-4">
-            <div class="stat-box"><small>SSID Terhubung</small><strong id="teleSsid">-</strong></div>
+            <div class="stat-box"><small>SSID Terhubung</small><strong id="teleSsid">Tidak terhubung</strong></div>
             <div class="stat-box"><small>IP Lokal ESP32</small><strong id="teleIp">-</strong></div>
             <div class="stat-box"><small>Kekuatan Sinyal</small><strong id="teleRssi">-</strong></div>
-            <div class="stat-box"><small>Waktu NTP ESP32</small><strong id="teleTime">-</strong></div>
+            <div class="stat-box"><small>Mode Jaringan</small><strong id="teleMode">Station (STA)</strong></div>
+          </div>
+
+          <div class="info-strip">
+            <b>Info WiFi Firmware:</b> Kredensial WiFi diatur melalui variabel <code>WIFI_SSID</code> &amp; <code>WIFI_PASS</code> di dalam kode ESP32 (waktu ESP32: <b id="teleTime">-</b>) agar koneksi ke broker MQTT dan port OTA tetap stabil.
           </div>
         </div>
 
         <div class="grid grid-2">
           <div class="card">
-            <h3 style="margin-bottom:6px; font-size:16px;">Label Saluran</h3>
-            <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">Ubah nama setiap saluran agar mudah dikenali.</p>
-            <div id="namesContainer" class="grid grid-2" style="gap:10px;"></div>
-            <button class="btn btn-gold" style="margin-top:12px;" onclick="saveChannelNames()">Simpan & Sinkronkan Nama</button>
+            <div class="card-title">Label Saluran (Sinkron Semua Perangkat)</div>
+            <div class="card-desc" style="margin-bottom:16px;">Ubah nama relay agar mudah dikenali anggota keluarga.</div>
+            <div id="namesContainer" class="grid grid-2" style="gap:12px;"></div>
+            <button class="btn btn-gold" style="margin-top:16px;" onclick="saveChannelNames()">Simpan &amp; Sinkronkan Nama</button>
           </div>
 
           <div class="card">
-            <h3 style="margin-bottom:6px; font-size:16px;">Koneksi Broker MQTT</h3>
-            <p style="font-size:12.5px; color:var(--muted); margin-bottom:14px;">Pastikan Topik Dasar sama persis dengan <code>BASE_TOPIC</code> di kode ESP32.</p>
+            <div class="card-title">Koneksi Broker MQTT</div>
+            <div class="card-desc" style="margin-bottom:16px;">Pastikan <b>Topik Dasar</b> sama persis dengan variabel <code>BASE_TOPIC</code> pada kode ESP32 Anda.</div>
             <div class="field">
               <label>Topik Dasar (BASE_TOPIC)</label>
               <input class="input" id="inputTopic" type="text" />
@@ -410,8 +535,8 @@
               <label>Alamat WebSocket Broker (WSS)</label>
               <input class="input" id="inputWss" type="text" />
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-gold" onclick="applyBrokerSettings()">Terapkan & Hubungkan Ulang</button>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-gold" onclick="applyBrokerSettings()">Terapkan &amp; Hubungkan Ulang</button>
               <button class="btn" onclick="resetBrokerSettings()">Reset Default</button>
             </div>
           </div>
@@ -427,12 +552,12 @@
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <label style="font-size:12.5px; color:var(--muted);">Jumlah Saluran:</label>
-            <select id="devCountSelect" style="width:80px;" onchange="changeDevCount(this.value)">
+            <select id="devCountSelect" style="width:82px;" onchange="changeDevCount(this.value)">
               <option value="1">1</option><option value="2">2</option><option value="4">4</option>
               <option value="6">6</option><option value="8">8</option><option value="12">12</option>
             </select>
             <button class="btn btn-red" onclick="resetEspConfig()">Reset Pin Aman Default</button>
-            <button class="btn btn-gold" onclick="saveDevConfig()">Simpan & Kirim ke ESP32</button>
+            <button class="btn btn-gold" onclick="saveDevConfig()">Simpan &amp; Kirim ke ESP32</button>
           </div>
         </div>
         <div class="card table-wrap">
@@ -451,17 +576,17 @@
   </div>
 
   <script>
-    const DEFAULT_TOPIC = "ESP32_SURYA_2026";
-    const DEFAULT_WSS   = "wss://broker.emqx.io:8084/mqtt";
-    const DAY_LABELS    = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+    const DEFAULT_TOPIC  = "ESP32_SURYA_2026";
+    const DEFAULT_WSS    = "wss://broker.emqx.io:8084/mqtt";
+    const DAY_LABELS     = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
     const FORBIDDEN_PINS = [0, 1, 2, 3, 6, 7, 8, 9, 10, 11];
 
-    let baseTopic = localStorage.getItem("esp_topic") || DEFAULT_TOPIC;
-    let wssUrl    = localStorage.getItem("esp_wss")   || DEFAULT_WSS;
-    let locked    = false;
-    let client    = null;
-    let brokerOk  = false;
-    let espOnline = false;
+    let baseTopic   = localStorage.getItem("esp_topic") || DEFAULT_TOPIC;
+    let wssUrl      = localStorage.getItem("esp_wss")   || DEFAULT_WSS;
+    let locked      = false;
+    let client      = null;
+    let brokerOk    = false;
+    let espOnline   = false;
     let lastEspSeen = 0;
 
     let channels = [
@@ -492,14 +617,23 @@
       const dot = document.getElementById("statusDot");
       const txt = document.getElementById("statusText");
       const badge = document.getElementById("espTeleBadge");
+      const pConn = document.getElementById("panelConnText");
 
       dot.className = "dot " + (brokerOk && espOnline ? "online" : (brokerOk ? "warn" : ""));
       const bStr = brokerOk ? "Broker OK" : "Broker Terputus";
       const eStr = espOnline ? "ESP32 Online" : "ESP32 Offline";
       txt.textContent = `${bStr} • ${eStr}`;
 
-      badge.textContent = espOnline ? "● ESP32 Online" : "○ ESP32 Offline";
+      badge.textContent = espOnline ? "● ESP32 Online (WiFi Terhubung)" : "○ Tidak Terhubung WiFi / Offline";
       badge.className = "badge " + (espOnline ? "badge-on" : "badge-err");
+
+      if (!brokerOk) {
+        pConn.innerHTML = `<span style="color:var(--red); font-weight:600;">Broker MQTT terputus</span>`;
+      } else if (!espOnline) {
+        pConn.innerHTML = `Broker siap, menunggu <strong>ESP32 (${esc(baseTopic)})</strong> online...`;
+      } else {
+        pConn.innerHTML = `<span style="color:var(--green); font-weight:600;">● Siap Dikontrol</span> (Topik: <strong>${esc(baseTopic)}</strong>)`;
+      }
     }
 
     function connectMQTT() {
@@ -563,7 +697,7 @@
             espOnline = true;
             lastEspSeen = Date.now();
             updateStatusUI();
-            document.getElementById("teleSsid").textContent = d.ssid || "-";
+            document.getElementById("teleSsid").textContent = d.ssid || "Tidak terhubung";
             document.getElementById("teleIp").textContent   = d.ip || "-";
             document.getElementById("teleRssi").textContent = d.rssi ? `${d.rssi} dBm` : "-";
             document.getElementById("teleTime").textContent = d.time || "-";
@@ -588,7 +722,7 @@
             if (parts.length === 2 && parts[1] === "status") {
               const isOn = (msg.trim() === "ON");
               if (relayStates[idx] !== isOn) {
-                addLog(`${channels[idx]?.name || "Saluran " + (idx+1)} -> ${isOn ? "ON" : "OFF"}`);
+                addLog(`${channels[idx]?.name || "Saluran " + (idx + 1)} -> ${isOn ? "ON" : "OFF"}`);
               }
               relayStates[idx] = isOn;
               renderRelays();
@@ -607,7 +741,7 @@
     }
 
     function sendCmd(idx, cmd) {
-      if (locked) return alert("Mode Terkunci aktif! Buka kunci di pojok kanan atas terlebih dahulu.");
+      if (locked) return alert("Mode Terkunci aktif! Klik tombol gembok di pojok kanan atas untuk membuka.");
       if (!brokerOk || !client) return alert("Broker MQTT belum terhubung.");
       client.publish(`${baseTopic}/relay${idx + 1}/cmd`, cmd);
     }
@@ -618,8 +752,14 @@
       channels.forEach((_, i) => client.publish(`${baseTopic}/relay${i + 1}/cmd`, cmd));
     }
 
+    function setQuickTimer(idx, mins) {
+      document.getElementById(`tmrMin-${idx}`).value = mins;
+      startTimer(idx);
+    }
+
     function startTimer(idx) {
       if (locked) return alert("Mode Terkunci aktif!");
+      if (!brokerOk || !client) return alert("Broker MQTT belum terhubung.");
       const mins = parseInt(document.getElementById(`tmrMin-${idx}`).value, 10) || 0;
       const tgt  = document.getElementById(`tmrTgt-${idx}`).value === "ON";
       if (mins <= 0) return alert("Masukkan durasi timer minimal 1 menit.");
@@ -633,11 +773,13 @@
 
     function stopTimer(idx) {
       if (locked) return alert("Mode Terkunci aktif!");
+      if (!brokerOk || !client) return;
       client.publish(`${baseTopic}/relay${idx + 1}/timer/set`, JSON.stringify({ durationSec: 0 }));
     }
 
     function saveSchedule(idx) {
       if (locked) return alert("Mode Terkunci aktif!");
+      if (!brokerOk || !client) return alert("Broker MQTT belum terhubung.");
       const enabled = document.getElementById(`schEn-${idx}`).checked;
       const onTime  = document.getElementById(`schOn-${idx}`).value || "06:00";
       const offTime = document.getElementById(`schOff-${idx}`).value || "18:00";
@@ -652,7 +794,7 @@
     }
 
     function saveChannelNames() {
-      if (!brokerOk) return alert("Broker belum terhubung.");
+      if (!brokerOk || !client) return alert("Broker belum terhubung.");
       const names = channels.map((c, i) => document.getElementById(`nmIn-${i}`).value.trim() || c.name);
       client.publish(`${baseTopic}/meta/names`, JSON.stringify(names));
       addLog("Mengirim pembaruan nama saluran...");
@@ -693,12 +835,12 @@
     }
 
     function saveDevConfig() {
-      if (!brokerOk) return alert("Broker belum terhubung.");
+      if (!brokerOk || !client) return alert("Broker belum terhubung.");
       const updated = channels.map((c, i) => {
         const rPin = parseInt(document.getElementById(`devR-${i}`).value, 10);
         const bPin = parseInt(document.getElementById(`devB-${i}`).value, 10);
         if (FORBIDDEN_PINS.includes(rPin) || FORBIDDEN_PINS.includes(bPin)) {
-          alert(`Saluran ${i+1} memakai pin terlarang (0,1,2,3,6-11). Operasi dibatalkan.`);
+          alert(`Saluran ${i + 1} memakai pin terlarang (0,1,2,3,6-11). Operasi dibatalkan.`);
           throw new Error("Forbidden pin");
         }
         return {
@@ -719,24 +861,26 @@
     }
 
     function resetEspConfig() {
-      if (!brokerOk) return alert("Broker belum terhubung.");
+      if (!brokerOk || !client) return alert("Broker belum terhubung.");
       if (confirm("Kembalikan pin ESP32 ke default aman (18, 19, 21, 22)?")) {
         client.publish(`${baseTopic}/meta/dev/reset`, "RESET");
         addLog("Mengirim perintah reset pin aman ke ESP32.");
       }
     }
 
-    // RENDER FUNCTIONS
     function renderRelays() {
+      const activeCount = channels.filter((_, i) => !!relayStates[i]).length;
+      document.getElementById("activeCountBadge").textContent = `${activeCount} / ${channels.length}`;
+
       const grid = document.getElementById("relayGrid");
       grid.innerHTML = channels.map((c, i) => {
         const on = !!relayStates[i];
         const tmr = timers[i];
         const tmrText = (tmr && tmr.active)
-          ? `⏳ ${Math.ceil(tmr.remainingSec / 60)}m (${tmr.remainingSec}s) → ${tmr.targetState ? "ON" : "OFF"}`
+          ? `⏳ Sisa ${Math.floor(tmr.remainingSec / 60)}m ${tmr.remainingSec % 60}d → ${tmr.targetState ? "ON" : "OFF"}`
           : "";
         return `
-          <div class="card relay-card">
+          <div class="card relay-card ${on ? "card-on" : ""}">
             <div class="relay-top">
               <div class="relay-id">
                 <div class="relay-ico">${esc(c.icon)}</div>
@@ -745,22 +889,32 @@
                   <div class="relay-sub">GPIO ${c.rPin >= 0 ? c.rPin : "-"} ${c.inch > 0 ? "• Inching " + c.inch + "d" : ""}</div>
                 </div>
               </div>
-              <span class="badge ${on ? "badge-on" : "badge-off"}">${on ? "NYALA" : "MATI"}</span>
+              <span class="badge ${on ? "badge-on" : "badge-off"}">${on ? "● NYALA" : "○ MATI"}</span>
             </div>
+
             <button class="power-btn ${on ? "is-on" : ""}" ${locked ? "disabled" : ""} onclick="sendCmd(${i}, '${on ? "OFF" : "ON"}')">
-              ${on ? "MATIKAN RELAY" : "NYALAKAN RELAY"}
+              ${on ? "⏻ MATIKAN RELAY" : "⏻ NYALAKAN RELAY"}
             </button>
+
             ${c.fTmr ? `
-              <div class="timer-row">
-                <input type="number" id="tmrMin-${i}" min="1" max="720" value="15" style="width:62px;" title="Menit" />
-                <select id="tmrTgt-${i}" style="flex:1;">
-                  <option value="OFF">Lalu OFF</option>
-                  <option value="ON">Lalu ON</option>
-                </select>
-                <button class="btn" style="padding:6px 10px;" onclick="startTimer(${i})">Set</button>
-                ${tmr && tmr.active ? `<button class="btn btn-red" style="padding:6px 9px;" onclick="stopTimer(${i})">✕</button>` : ""}
+              <div class="timer-box">
+                <div class="preset-row">
+                  <button class="preset-chip" onclick="setQuickTimer(${i}, 5)">5m</button>
+                  <button class="preset-chip" onclick="setQuickTimer(${i}, 15)">15m</button>
+                  <button class="preset-chip" onclick="setQuickTimer(${i}, 30)">30m</button>
+                  <button class="preset-chip" onclick="setQuickTimer(${i}, 60)">1j</button>
+                </div>
+                <div class="timer-row">
+                  <input type="number" id="tmrMin-${i}" min="1" max="720" value="15" style="width:62px;" title="Durasi (Menit)" />
+                  <select id="tmrTgt-${i}" style="flex:1;">
+                    <option value="OFF">Lalu OFF</option>
+                    <option value="ON">Lalu ON</option>
+                  </select>
+                  <button class="btn" style="padding:7px 11px; font-size:12px;" onclick="startTimer(${i})">Set</button>
+                  ${tmr && tmr.active ? `<button class="btn btn-red" style="padding:7px 10px; font-size:12px;" onclick="stopTimer(${i})">✕</button>` : ""}
+                </div>
+                ${tmrText ? `<div style="font-size:12px; color:var(--gold); font-weight:600;">${tmrText}</div>` : ""}
               </div>
-              ${tmrText ? `<div style="font-size:12px; color:var(--gold); font-weight:600;">${tmrText}</div>` : ""}
             ` : ""}
           </div>`;
       }).join("");
@@ -776,7 +930,7 @@
         }).join("");
         return `
           <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
               <strong>${esc(c.icon)} ${esc(c.name)}</strong>
               <label style="font-size:12.5px; display:flex; align-items:center; gap:6px; cursor:pointer;">
                 <input type="checkbox" id="schEn-${i}" ${s.enabled ? "checked" : ""} /> Aktif
@@ -859,17 +1013,15 @@
       renderRelays();
     }
 
-    // Jam & Cek Timeout Telemetri
     setInterval(() => {
       document.getElementById("clockPill").textContent =
         new Date().toLocaleTimeString("id-ID", { hour12: false }) + " WIB";
-      if (espOnline && lastEspSeen > 0 && Date.now() - lastEspSeen > 20000) {
+      if (espOnline && lastEspSeen > 0 && Date.now() - lastEspSeen > 25000) {
         espOnline = false;
         updateStatusUI();
       }
     }, 1000);
 
-    // Hitung mundur timer lokal agar mulus
     setInterval(() => {
       let changed = false;
       Object.keys(timers).forEach(k => {
