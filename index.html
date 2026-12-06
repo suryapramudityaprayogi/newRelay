@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kontrol Relay ESP32 - Online</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+    .card { background: #1e293b; padding: 32px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; width: 90%; max-width: 360px; border: 1px solid #334155; }
+    h2 { margin: 0 0 8px; font-size: 1.4rem; }
+    .conn { font-size: 0.85rem; color: #94a3b8; margin-bottom: 20px; }
+    .status-box { padding: 14px; border-radius: 10px; background: #0f172a; font-weight: bold; font-size: 1.1rem; margin-bottom: 24px; border: 1px solid #334155; }
+    .btn-group { display: flex; gap: 12px; }
+    button { flex: 1; padding: 14px; font-size: 1rem; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; color: white; transition: 0.2s; }
+    button:active { transform: scale(0.97); }
+    .btn-on { background: #10b981; }
+    .btn-off { background: #ef4444; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Kontrol Relay Online</h2>
+    <div id="connStatus" class="conn">Menghubungkan ke server...</div>
+    <div id="relayStatus" class="status-box">Status: MENUNGGU</div>
+    <div class="btn-group">
+      <button class="btn-on" onclick="kirimPerintah('ON')">NYALAKAN</button>
+      <button class="btn-off" onclick="kirimPerintah('OFF')">MATIKAN</button>
+    </div>
+  </div>
+
+  <script>
+    // GANTI dengan topik unik Anda (harus sama persis dengan di kode ESP32)
+    const TOPIC_CMD    = "TOPIK_UNIK_ANDA/cmd";
+    const TOPIC_STATUS = "TOPIK_UNIK_ANDA/status";
+
+    const client = mqtt.connect("wss://broker.hivemq.com:8884/mqtt");
+
+    client.on("connect", () => {
+      document.getElementById("connStatus").innerText = "Terhubung ke Broker MQTT";
+      document.getElementById("connStatus").style.color = "#10b981";
+      client.subscribe(TOPIC_STATUS);
+    });
+
+    client.on("message", (topic, message) => {
+      if (topic === TOPIC_STATUS) {
+        const status = message.toString();
+        const box = document.getElementById("relayStatus");
+        box.innerText = "Status: " + (status === "ON" ? "MENYALA (ON)" : "MATI (OFF)");
+        box.style.color = status === "ON" ? "#10b981" : "#ef4444";
+      }
+    });
+
+    function kirimPerintah(cmd) {
+      client.publish(TOPIC_CMD, cmd);
+    }
+  </script>
+</body>
+</html>
