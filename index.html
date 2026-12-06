@@ -1,84 +1,177 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kontrol Rumah Pintar</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Panel Kontrol &amp; Jadwal ESP32</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script>
+    // Mencegah kedipan layar (FOUC) saat memuat tema tersimpan
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem("esp32_theme");
+        if (!savedTheme) {
+          savedTheme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      } catch (e) {}
+    })();
+  </script>
   <style>
-    :root {
-      /* Palet Warna Standar Pantone */
-      --cloud-dancer: #F0EFEA;   /* Latar belakang hangat */
-      --putih-kartu: #FFFFFF;    /* Permukaan kartu */
-      --garis-halus: #E2E0D8;    /* Garis pembatas */
-      --anthracite: #2D3134;     /* Teks utama */
-      --ultimate-gray: #787B80;  /* Teks sekunder */
-      --classic-blue: #0F4C81;   /* Aksen tombol simpan */
-      --sage-green: #4F8A6E;     /* Status menyala */
-      --abu-mati: #E5E4DF;       /* Status mati */
-      --peach-soft: #F7D6C4;     /* Peringatan mode aman */
-      --terracotta: #B85D43;     /* Teks peringatan */
+    /* ==========================================================================
+       SISTEM WARNA STANDARISASI PANTONE
+       ========================================================================== */
+    :root,
+    [data-theme="light"] {
+      /* Basic Khaki (Terang) + Pantone Accents */
+      --bg-canvas: #E6DEC8;         /* Pantone Warm Khaki / Bleached Sand */
+      --bg-surface: #F7F4EC;        /* Pantone Alabaster Cream */
+      --bg-subtle: #EDE7D6;         /* Khaki Tint */
+      --bg-navbar: rgba(247, 244, 236, 0.90);
+      --border: #CFC5AC;            /* Pantone Warm Taupe */
+      --border-strong: #B8AC90;
+
+      --text-primary: #252422;      /* Pantone Volcanic Glass */
+      --text-secondary: #5E594F;    /* Pantone Stone Gray */
+      --text-muted: #7C766A;
+
+      --accent-primary: #0F4C81;    /* Pantone Classic Blue */
+      --accent-primary-hover: #0B3A63;
+      --accent-secondary: #C9A96E;  /* Pantone Warm Brass */
+
+      --status-on: #3D7A5E;         /* Pantone Cypress Sage */
+      --status-on-bg: rgba(61, 122, 94, 0.14);
+      --status-off: #CFC6B2;        /* Khaki Muted */
+      --status-off-text: #3A3832;
+
+      --warn-bg: #F4DFD4;           /* Pantone Soft Peach */
+      --warn-border: #DFB5A1;
+      --warn-text: #A44A32;         /* Pantone Terracotta */
+
+      --shadow-sm: 0 2px 6px rgba(37, 36, 34, 0.05);
+      --shadow-md: 0 8px 24px rgba(37, 36, 34, 0.08);
     }
 
+    [data-theme="dark"] {
+      /* Basic Black (Gelap) + Elegant Pantone Accents */
+      --bg-canvas: #0B0B0D;         /* Pantone Obsidian Black */
+      --bg-surface: #141418;        /* Pantone Caviar Charcoal */
+      --bg-subtle: #1C1C22;         /* Pantone Graphite Deep */
+      --bg-navbar: rgba(20, 20, 24, 0.88);
+      --border: #2A2A32;            /* Pantone Gunmetal */
+      --border-strong: #3C3C47;
+
+      --text-primary: #F4F3EF;      /* Pantone Cloud Dancer */
+      --text-secondary: #B0AEA6;    /* Pantone Ultimate Gray */
+      --text-muted: #7D7B74;
+
+      --accent-primary: #C9A96E;    /* Pantone Champagne Gold */
+      --accent-primary-hover: #D9BC84;
+      --accent-secondary: #5B8DBE;  /* Pantone Riviera Blue */
+
+      --status-on: #4E9F76;         /* Pantone Emerald Sage */
+      --status-on-bg: rgba(78, 159, 118, 0.16);
+      --status-off: #26262E;
+      --status-off-text: #D1CFC7;
+
+      --warn-bg: rgba(184, 93, 67, 0.18);
+      --warn-border: rgba(217, 130, 102, 0.4);
+      --warn-text: #E9967A;
+
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ==========================================================================
+       RESET & DASAR
+       ========================================================================== */
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      background: var(--cloud-dancer);
-      color: var(--anthracite);
-      display: flex;
-      justify-content: center;
-      padding: 88px 16px 40px;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.5;
       min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      padding-top: 68px;
+      padding-bottom: 84px; /* Ruang aman untuk mobile bottom nav */
     }
 
-    /* --- NAVIGASI BAR FIXED --- */
-    .navbar {
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* ==========================================================================
+       TOP NAVIGATION BAR (FIXED TO SCREEN)
+       ========================================================================== */
+    .topbar {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       height: 68px;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--garis-halus);
+      background: var(--bg-navbar);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
       z-index: 1000;
       display: flex;
-      justify-content: center;
+      align-items: center;
+      justify-content: space-between;
       padding: 0 16px;
+      gap: 12px;
     }
 
-    .navbar-isi {
-      width: 100%;
-      max-width: 460px;
+    .brand {
       display: flex;
-      justify-content: space-between;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
-    .navbar-kiri {
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    [data-theme="dark"] .brand-icon {
+      color: #0B0B0D;
+    }
+
+    .brand-text {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      min-width: 0;
     }
 
-    .navbar-judul {
-      font-size: 1.05rem;
+    .brand-title {
+      font-size: 0.98rem;
       font-weight: 700;
-      color: var(--anthracite);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .status-koneksi {
-      display: inline-flex;
+    .brand-sub {
+      display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.75rem;
-      color: var(--ultimate-gray);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
     }
 
-    .titik {
+    .dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
@@ -86,331 +179,1650 @@
       flex-shrink: 0;
     }
 
-    .titik.terhubung {
-      background: var(--sage-green);
+    .dot.online {
+      background: var(--status-on);
+      box-shadow: 0 0 8px var(--status-on);
     }
 
-    /* Tombol Mode Aman di Navbar */
-    .tombol-kunci {
+    .dot.error {
+      background: var(--warn-text);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .clock-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+    }
+
+    .nav-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
-      padding: 8px 12px;
-      border-radius: 99px;
-      border: 1px solid var(--garis-halus);
-      background: var(--cloud-dancer);
-      color: var(--anthracite);
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
     }
 
-    .tombol-kunci.terkunci {
-      background: var(--peach-soft);
-      border-color: #E8B49A;
-      color: var(--terracotta);
+    .nav-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
     }
 
-    /* --- KONTEN UTAMA --- */
-    .wadah { width: 100%; max-width: 460px; }
+    .nav-btn:active {
+      transform: scale(0.96);
+    }
 
-    .kartu {
-      background: var(--putih-kartu);
-      padding: 20px;
-      border-radius: 18px;
+    .nav-btn.locked {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .nav-btn-label {
+      display: none;
+    }
+
+    /* ==========================================================================
+       LAYOUT UTAMA (SIDEBAR DESKTOP + CONTENT)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 16px;
+      gap: 24px;
+    }
+
+    .sidebar {
+      display: none;
+      width: 240px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-sticky {
+      position: sticky;
+      top: 88px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 6px 10px 4px;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 12px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .menu-item:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .menu-item.active {
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+
+    [data-theme="dark"] .menu-item.active {
+      color: #0B0B0D;
+    }
+
+    .sidebar-footer {
+      margin-top: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding-left: 10px;
+      padding-right: 10px;
+    }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       MOBILE BOTTOM NAVIGATION (FIXED)
+       ========================================================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: var(--bg-navbar);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      z-index: 1000;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .bottom-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .bottom-item.active {
+      color: var(--accent-primary);
+    }
+
+    /* ==========================================================================
+       KOMPONEN DASHBOARD (KPI, HEADER, KARTU)
+       ========================================================================== */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-title h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-title p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .bulk-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #FFFFFF;
+    }
+    [data-theme="dark"] .btn-primary { color: #0B0B0D; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-primary-hover); }
+
+    .btn-success {
+      background: var(--status-on);
+      color: #FFFFFF;
+    }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      border-color: var(--border);
+      color: var(--text-primary);
+    }
+    .btn-outline:hover:not(:disabled) { background: var(--bg-subtle); }
+
+    .btn-danger-soft {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .kpi-note {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Banner Peringatan Mode Aman */
+    .lock-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .lock-banner.visible { display: flex; }
+
+    /* Grid Relay */
+    .relay-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card.is-on {
+      border-color: var(--status-on);
+    }
+
+    .relay-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
       margin-bottom: 16px;
-      border: 1px solid var(--garis-halus);
-      box-shadow: 0 4px 12px rgba(45, 49, 52, 0.04);
-      transition: opacity 0.2s ease;
     }
 
-    .baris-atas {
+    .relay-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .relay-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .relay-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge-pin {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      width: fit-content;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .status-pill.on { color: var(--status-on); }
+
+    .toggle-btn {
+      padding: 11px 20px;
+      min-width: 112px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle-btn:active:not(:disabled) { transform: scale(0.95); }
+    .toggle-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .toggle-btn.off {
+      background: var(--status-off);
+      color: var(--status-off-text);
+    }
+
+    .toggle-btn.on {
+      background: var(--status-on);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(61, 122, 94, 0.30);
+    }
+
+    /* Kotak Jadwal */
+    .schedule-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .schedule-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 10px;
     }
 
-    .info-relay h3 {
-      font-size: 1.1rem;
-      font-weight: 700;
-      margin-bottom: 2px;
-    }
-
-    .info-relay span {
-      font-size: 0.8rem;
-      color: var(--ultimate-gray);
-    }
-
-    .tombol-sakelar {
-      padding: 12px 22px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      min-width: 115px;
-    }
-
-    .tombol-sakelar:active:not(:disabled) { transform: scale(0.96); }
-
-    .tombol-sakelar.mati {
-      background: var(--abu-mati);
-      color: var(--anthracite);
-    }
-
-    .tombol-sakelar.nyala {
-      background: var(--sage-green);
-      color: #FFFFFF;
-      box-shadow: 0 4px 12px rgba(79, 138, 110, 0.25);
-    }
-
-    .tombol-sakelar:disabled,
-    .tombol-simpan:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .kotak-jadwal {
-      background: var(--cloud-dancer);
-      padding: 14px;
-      border-radius: 14px;
-      font-size: 0.85rem;
-    }
-
-    .centang-jadwal {
-      display: flex;
+    .switch-label {
+      display: inline-flex;
       align-items: center;
       gap: 8px;
-      cursor: pointer;
-      color: var(--anthracite);
+      font-size: 0.82rem;
       font-weight: 600;
+      cursor: pointer;
+      color: var(--text-primary);
     }
 
-    .centang-jadwal input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--classic-blue);
+    .switch-label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent-primary);
       cursor: pointer;
     }
 
-    .baris-jadwal {
+    .schedule-controls {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 12px;
     }
 
-    .grup-waktu {
+    .time-field {
       display: flex;
       align-items: center;
       gap: 6px;
-      color: var(--ultimate-gray);
-      font-weight: 500;
-    }
-
-    input[type="time"] {
-      background: var(--putih-kartu);
-      color: var(--anthracite);
-      border: 1px solid var(--garis-halus);
-      padding: 6px 8px;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.85rem;
-    }
-
-    .tombol-simpan {
-      background: var(--classic-blue);
-      color: #FFFFFF;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 8px;
-      cursor: pointer;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
       font-weight: 600;
-      font-size: 0.85rem;
-      transition: 0.15s;
     }
 
-    .tombol-simpan:active:not(:disabled) { transform: scale(0.96); }
+    input[type="time"],
+    input[type="text"],
+    select {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
 
-    /* Notifikasi Toast Halus */
+    input[type="time"]:focus,
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--accent-primary);
+    }
+
+    /* ==========================================================================
+       TABEL JADWAL, LOG AKTIVITAS & PENGATURAN
+       ========================================================================== */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 540px;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+
+    .log-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.83rem;
+    }
+
+    .log-row:last-child { border-bottom: none; }
+
+    .log-msg { font-weight: 500; color: var(--text-primary); }
+    .log-time { font-size: 0.74rem; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 9px 12px;
+    }
+
+    .name-edit-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    /* ==========================================================================
+       MODAL KONFIRMASI & TOAST
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 2000;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-box h3 { font-size: 1.05rem; margin-bottom: 8px; }
+    .modal-box p { font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 18px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
     .toast {
       position: fixed;
-      bottom: 24px;
+      bottom: 78px;
       left: 50%;
-      transform: translateX(-50%) translateY(80px);
-      background: var(--anthracite);
-      color: #FFFFFF;
-      padding: 12px 20px;
+      transform: translateX(-50%) translateY(40px);
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      padding: 11px 18px;
       border-radius: 99px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
       opacity: 0;
-      transition: all 0.3s ease;
-      z-index: 2000;
-      white-space: nowrap;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 2100;
+      max-width: 90vw;
+      text-align: center;
     }
 
-    .toast.tampil {
+    .toast.show {
       transform: translateX(-50%) translateY(0);
       opacity: 1;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS (TABLET & DESKTOP)
+       ========================================================================== */
+    @media (min-width: 640px) {
+      .clock-pill { display: inline-flex; }
+      .nav-btn-label { display: inline; }
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+      .relay-grid { grid-template-columns: repeat(2, 1fr); }
+      .name-edit-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 960px) {
+      body { padding-bottom: 24px; }
+      .sidebar { display: block; }
+      .bottom-nav { display: none; }
+      .toast { bottom: 24px; }
+      .settings-grid { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
 <body>
 
-  <nav class="navbar">
-    <div class="navbar-isi">
-      <div class="navbar-kiri">
-        <div class="navbar-judul">Kontrol Rumah</div>
-        <div class="status-koneksi">
-          <span id="titikKoneksi" class="titik"></span>
-          <span id="teksKoneksi">Menghubungkan...</span>
+  <!-- TOP NAVIGATION BAR (FIXED) -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title">Konsol Kontrol ESP32</div>
+        <div class="brand-sub">
+          <span id="connDot" class="dot"></span>
+          <span id="connText">Menghubungkan...</span>
         </div>
       </div>
-      <button id="tombolKunci" class="tombol-kunci" onclick="ubahModeAman()">
-        🔓 Mode Bebas
+    </div>
+
+    <div class="topbar-actions">
+      <div class="clock-pill" id="liveClock" title="Waktu Perangkat Saat Ini">--:--:--</div>
+
+      <button id="themeToggleBtn" class="nav-btn" onclick="toggleTheme()" title="Ganti Tema Terang / Gelap">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel" class="nav-btn-label">Gelap</span>
+      </button>
+
+      <button id="lockBtn" class="nav-btn" onclick="toggleSafeMode()" title="Kunci tombol agar aman dari sentuhan tidak sengaja">
+        <span id="lockIcon">🔓</span>
+        <span id="lockLabel" class="nav-btn-label">Mode Bebas</span>
       </button>
     </div>
-  </nav>
+  </header>
 
-  <div class="wadah">
-    <div id="daftarRelay"></div>
+  <!-- SHELL UTAMA -->
+  <div class="app-shell">
+
+    <!-- SIDEBAR NAVIGASI (DESKTOP) -->
+    <aside class="sidebar">
+      <div class="sidebar-sticky">
+        <div class="sidebar-label">Navigasi Utama</div>
+        <button class="menu-item active" data-tab="panel" onclick="switchTab('panel')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Panel Kontrol
+        </button>
+        <button class="menu-item" data-tab="jadwal" onclick="switchTab('jadwal')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Matriks Jadwal
+        </button>
+        <button class="menu-item" data-tab="log" onclick="switchTab('log')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Log Aktivitas
+        </button>
+        <button class="menu-item" data-tab="pengaturan" onclick="switchTab('pengaturan')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Konfigurasi &amp; Diagnostik
+        </button>
+
+        <div class="sidebar-footer">
+          <div>Topik Aktif:</div>
+          <strong id="sidebarTopic" style="word-break: break-all;">-</strong>
+        </div>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main-content">
+
+      <!-- BANNER MODE AMAN -->
+      <div id="lockBanner" class="lock-banner">
+        <span>🔒 Mode Aman Keluarga Aktif — Seluruh tombol sakelar &amp; jadwal dikunci sementara.</span>
+        <button class="btn btn-outline" style="padding: 5px 10px; font-size: 0.76rem;" onclick="toggleSafeMode()">Buka Kunci</button>
+      </div>
+
+      <!-- TAB 1: PANEL KONTROL -->
+      <section id="tab-panel" class="tab-panel active">
+        <div class="section-header">
+          <div class="section-title">
+            <h1>Panel Kontrol Relay</h1>
+            <p>Pantau dan kendalikan seluruh saluran listrik rumah secara real-time.</p>
+          </div>
+          <div class="bulk-actions">
+            <button id="btnAllOn" class="btn btn-success" onclick="confirmBulkAction(true)">Nyalakan Semua</button>
+            <button id="btnAllOff" class="btn btn-danger-soft" onclick="confirmBulkAction(false)">Matikan Semua</button>
+          </div>
+        </div>
+
+        <!-- KPI RINGKASAN -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Perangkat Aktif</div>
+            <div class="kpi-value" id="kpiActive">0 / 4</div>
+            <div class="kpi-note">Saluran menyala saat ini</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Jadwal Berjalan</div>
+            <div class="kpi-value" id="kpiSchedules">0 / 4</div>
+            <div class="kpi-note">Otomatisasi harian aktif</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Koneksi Server</div>
+            <div class="kpi-value" id="kpiConn">Menunggu</div>
+            <div class="kpi-note" id="kpiLastSync">Belum ada pembaruan</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Keamanan Akses</div>
+            <div class="kpi-value" id="kpiSecurity">Terbuka</div>
+            <div class="kpi-note">Status proteksi sentuhan</div>
+          </div>
+        </div>
+
+        <!-- DAFTAR KARTU 4 RELAY -->
+        <div id="relayGrid" class="relay-grid"></div>
+      </section>
+
+      <!-- TAB 2: MATRIKS JADWAL -->
+      <section id="tab-jadwal" class="tab-panel">
+        <div class="section-header">
+          <div class="section-title">
+            <h1>Matriks Jadwal Otomatis</h1>
+            <p>Kelola jadwal nyala/mati harian seluruh saluran dan terapkan preset cepat.</p>
+          </div>
+          <div class="bulk-actions">
+            <button class="btn btn-outline bulk-guard" onclick="applyPresetAll('18:00', '06:00')">Preset Malam (18:00 - 06:00)</button>
+            <button class="btn btn-outline bulk-guard" onclick="applyPresetAll('06:00', '18:00')">Preset Siang (06:00 - 18:00)</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Saluran</th>
+                <th>Status Jadwal</th>
+                <th>Jam Nyala</th>
+                <th>Jam Mati</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="scheduleTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: LOG AKTIVITAS -->
+      <section id="tab-log" class="tab-panel">
+        <div class="section-header">
+          <div class="section-title">
+            <h1>Log Aktivitas &amp; Audit</h1>
+            <p>Riwayat perubahan status relay, tombol fisik ESP32, jadwal, dan koneksi.</p>
+          </div>
+          <div class="bulk-actions">
+            <select id="logFilter" onchange="renderLogs()">
+              <option value="ALL">Semua Aktivitas</option>
+              <option value="1">Saluran 1</option>
+              <option value="2">Saluran 2</option>
+              <option value="3">Saluran 3</option>
+              <option value="4">Saluran 4</option>
+              <option value="SYS">Sistem &amp; Koneksi</option>
+            </select>
+            <button class="btn btn-outline" onclick="exportLogsCSV()">Ekspor CSV</button>
+            <button class="btn btn-danger-soft" onclick="clearLogs()">Bersihkan</button>
+          </div>
+        </div>
+
+        <div class="card" style="padding: 0; overflow: hidden;">
+          <div id="logContainer" class="log-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: KONFIGURASI & DIAGNOSTIK -->
+      <section id="tab-pengaturan" class="tab-panel">
+        <div class="section-header">
+          <div class="section-title">
+            <h1>Konfigurasi &amp; Diagnostik IT</h1>
+            <p>Atur nama saluran lintas perangkat, konfigurasi MQTT, dan cek kesehatan sistem.</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <!-- KARTU PENAMAAN SALURAN -->
+          <div class="card">
+            <h3 style="margin-bottom: 6px;">Label Saluran (Sinkron Semua Perangkat)</h3>
+            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 14px;">
+              Ubah nama relay agar mudah dikenali anggota keluarga. Nama otomatis tersinkronisasi ke HP lain melalui MQTT.
+            </p>
+            <div class="name-edit-grid" id="nameEditGrid"></div>
+            <button class="btn btn-primary" onclick="saveChannelNames()">Simpan &amp; Sinkronkan Nama</button>
+          </div>
+
+          <!-- KARTU KONFIGURASI MQTT -->
+          <div class="card">
+            <h3 style="margin-bottom: 6px;">Koneksi Broker MQTT</h3>
+            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 14px;">
+              Pastikan <strong>Topik Dasar</strong> sama persis dengan variabel <code>BASE_TOPIC</code> pada kode ESP32 Anda.
+            </p>
+            <div class="form-group">
+              <label for="cfgTopic">Topik Dasar (BASE_TOPIC)</label>
+              <input type="text" id="cfgTopic" placeholder="Contoh: rumah_surya/esp32_01">
+            </div>
+            <div class="form-group">
+              <label for="cfgBroker">Alamat WebSocket Broker (WSS)</label>
+              <input type="text" id="cfgBroker" placeholder="wss://broker.hivemq.com:8884/mqtt">
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-primary" onclick="saveMqttConfig()">Terapkan &amp; Hubungkan Ulang</button>
+              <button class="btn btn-outline" onclick="resetMqttConfig()">Reset Default</button>
+            </div>
+          </div>
+
+          <!-- KARTU DIAGNOSTIK & PINOUT -->
+          <div class="card" style="grid-column: 1 / -1;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+              <div>
+                <h3>Diagnostik Perangkat &amp; Pemetaan Pin ESP32</h3>
+                <p style="font-size: 0.8rem; color: var(--text-secondary);">Referensi teknisi dan uji latensi koneksi ke broker.</p>
+              </div>
+              <button class="btn btn-outline" onclick="runPingTest()">Uji Latensi Broker</button>
+            </div>
+
+            <div class="kpi-grid" style="margin-bottom: 16px;">
+              <div class="kpi-card" style="background: var(--bg-subtle);">
+                <div class="kpi-label">Client ID Browser</div>
+                <div style="font-size: 0.85rem; font-weight: 700; word-break: break-all;" id="diagClientId">-</div>
+              </div>
+              <div class="kpi-card" style="background: var(--bg-subtle);">
+                <div class="kpi-label">Latensi Broker (Ping)</div>
+                <div style="font-size: 0.95rem; font-weight: 700;" id="diagLatency">Belum diuji</div>
+              </div>
+              <div class="kpi-card" style="background: var(--bg-subtle);">
+                <div class="kpi-label">Tema Aktif</div>
+                <div style="font-size: 0.95rem; font-weight: 700;" id="diagTheme">Khaki Terang</div>
+              </div>
+              <div class="kpi-card" style="background: var(--bg-subtle);">
+                <div class="kpi-label">Zona Waktu</div>
+                <div style="font-size: 0.85rem; font-weight: 700;" id="diagTz">-</div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Saluran</th>
+                    <th>Nama Terpasang</th>
+                    <th>Pin Relay ESP32</th>
+                    <th>Pin Tombol Fisik</th>
+                    <th>Topik Perintah MQTT</th>
+                  </tr>
+                </thead>
+                <tbody id="pinoutTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
   </div>
 
-  <div id="toast" class="toast">Pesan notifikasi</div>
+  <!-- BOTTOM NAVIGATION (MOBILE & TABLET KECIL) -->
+  <nav class="bottom-nav">
+    <button class="bottom-item active" data-tab="panel" onclick="switchTab('panel')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Kontrol</span>
+    </button>
+    <button class="bottom-item" data-tab="jadwal" onclick="switchTab('jadwal')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>Jadwal</span>
+    </button>
+    <button class="bottom-item" data-tab="log" onclick="switchTab('log')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span>Log</span>
+    </button>
+    <button class="bottom-item" data-tab="pengaturan" onclick="switchTab('pengaturan')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Setelan</span>
+    </button>
+  </nav>
+
+  <!-- MODAL KONFIRMASI -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 id="modalTitle">Konfirmasi Aksi</h3>
+      <p id="modalDesc">Apakah Anda yakin ingin melanjutkan?</p>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal()">Batal</button>
+        <button id="modalConfirmBtn" class="btn btn-primary">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast"></div>
 
   <script>
-    // --- KONFIGURASI UTAMA ---
-    // Ubah TOPIK_DASAR agar sama persis dengan BASE_TOPIC di kode ESP32 Anda
-    const TOPIK_DASAR   = "TOPIK_UNIK_ANDA";
-    const ALAMAT_BROKER = "wss://broker.hivemq.com:8884/mqtt";
-    const JUMLAH_RELAY  = 4;
+    /* ==========================================================================
+       KONFIGURASI DEFAULT & STATE APLIKASI
+       ========================================================================== */
+    const DEFAULT_TOPIC  = "TOPIK_UNIK_ANDA"; // Ubah sesuai BASE_TOPIC di ESP32
+    const DEFAULT_BROKER = "wss://broker.hivemq.com:8884/mqtt";
+    const CHANNEL_COUNT  = 4;
+    const HARDWARE_PINS  = [
+      { relay: "D15 (GPIO 15)", button: "D13 (GPIO 13)" },
+      { relay: "D2 (GPIO 2)",   button: "D12 (GPIO 12)" },
+      { relay: "D4 (GPIO 4)",   button: "D14 (GPIO 14)" },
+      { relay: "D18 (GPIO 18)", button: "D27 (GPIO 27)" }
+    ];
 
-    const klien = mqtt.connect(ALAMAT_BROKER);
-    const statusRelay = Array(JUMLAH_RELAY).fill(false);
-    let modeAmanAktif = false;
-    let timerToast;
+    const state = {
+      topic: safeStorageGet("esp32_topic", DEFAULT_TOPIC),
+      broker: safeStorageGet("esp32_broker", DEFAULT_BROKER),
+      names: safeStorageJSON("esp32_names", ["Saluran 1", "Saluran 2", "Saluran 3", "Saluran 4"]),
+      relays: [false, false, false, false],
+      schedules: [
+        { enabled: false, on: "06:00", off: "18:00" },
+        { enabled: false, on: "06:00", off: "18:00" },
+        { enabled: false, on: "06:00", off: "18:00" },
+        { enabled: false, on: "06:00", off: "18:00" }
+      ],
+      safeMode: safeStorageGet("esp32_safe_mode", "false") === "true",
+      logs: safeStorageJSON("esp32_logs", []),
+      connected: false,
+      clientId: "web_admin_" + Math.random().toString(16).slice(2, 10),
+      pingSentAt: 0
+    };
 
-    // Menampilkan notifikasi halus di bagian bawah layar
-    function tampilkanPesan(teks) {
-      const toast = document.getElementById("toast");
-      toast.innerText = teks;
-      toast.classList.add("tampil");
-      clearTimeout(timerToast);
-      timerToast = setTimeout(() => {
-        toast.classList.remove("tampil");
-      }, 2500);
+    let mqttClient = null;
+    let toastTimer = null;
+
+    /* ==========================================================================
+       UTILITAS AMAN (STORAGE, ESCAPE HTML, WAKTU)
+       ========================================================================== */
+    function safeStorageGet(key, fallback) {
+      try {
+        const val = localStorage.getItem(key);
+        return val !== null && val !== "" ? val : fallback;
+      } catch (e) {
+        return fallback;
+      }
     }
 
-    // Mengaktifkan/menonaktifkan Mode Aman (Kunci Tombol)
-    function ubahModeAman() {
-      modeAmanAktif = !modeAmanAktif;
-      const btnKunci = document.getElementById("tombolKunci");
-      
-      if (modeAmanAktif) {
-        btnKunci.innerText = "🔒 Terkunci";
-        btnKunci.classList.add("terkunci");
-        tampilkanPesan("Mode Aman aktif: Tombol dikunci");
-      } else {
-        btnKunci.innerText = "🔓 Mode Bebas";
-        btnKunci.classList.remove("terkunci");
-        tampilkanPesan("Mode Aman dimatikan");
-      }
+    function safeStorageSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
 
-      // Kunci/buka semua tombol sakelar dan simpan
-      document.querySelectorAll(".tombol-sakelar, .tombol-simpan").forEach(el => {
-        el.disabled = modeAmanAktif;
+    function safeStorageJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function nowTimeStr() {
+      const d = new Date();
+      return d.toLocaleTimeString("id-ID", { hour12: false });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    /* ==========================================================================
+       TEMA (TERANG KHAKI / GELAP HITAM)
+       ========================================================================== */
+    function updateThemeUI() {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      const isDark = current === "dark";
+      document.getElementById("themeIcon").textContent = isDark ? "☀️" : "🌙";
+      document.getElementById("themeLabel").textContent = isDark ? "Terang" : "Gelap";
+      document.getElementById("diagTheme").textContent = isDark ? "Hitam Elegan (Pantone)" : "Khaki Terang (Pantone)";
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      const next = current === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      safeStorageSet("esp32_theme", next);
+      updateThemeUI();
+      showToast(next === "dark" ? "Tema Gelap (Hitam Elegan) diaktifkan" : "Tema Terang (Basic Khaki) diaktifkan");
+    }
+
+    /* ==========================================================================
+       NAVIGASI TAB
+       ========================================================================== */
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab-" + tabId).classList.add("active");
+
+      document.querySelectorAll(".menu-item, .bottom-item").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-tab") === tabId);
+      });
+
+      if (tabId === "jadwal") renderScheduleTable();
+      if (tabId === "log") renderLogs();
+      if (tabId === "pengaturan") renderSettings();
+    }
+
+    /* ==========================================================================
+       MODE AMAN KELUARGA (CHILD LOCK)
+       ========================================================================== */
+    function toggleSafeMode() {
+      state.safeMode = !state.safeMode;
+      safeStorageSet("esp32_safe_mode", String(state.safeMode));
+      applySafeModeUI();
+      addLog("SYS", state.safeMode ? "Mode Aman Keluarga diaktifkan (tombol dikunci)." : "Mode Aman Keluarga dimatikan.");
+      showToast(state.safeMode ? "Mode Aman aktif: tombol dikunci" : "Mode Aman dimatikan");
+    }
+
+    function applySafeModeUI() {
+      const btn = document.getElementById("lockBtn");
+      const icon = document.getElementById("lockIcon");
+      const label = document.getElementById("lockLabel");
+      const banner = document.getElementById("lockBanner");
+      const kpiSec = document.getElementById("kpiSecurity");
+
+      btn.classList.toggle("locked", state.safeMode);
+      icon.textContent = state.safeMode ? "🔒" : "🔓";
+      label.textContent = state.safeMode ? "Terkunci" : "Mode Bebas";
+      banner.classList.toggle("visible", state.safeMode);
+      kpiSec.textContent = state.safeMode ? "Terkunci" : "Terbuka";
+      kpiSec.style.color = state.safeMode ? "var(--warn-text)" : "var(--status-on)";
+
+      document.querySelectorAll(".guard-control, .bulk-guard, #btnAllOn, #btnAllOff").forEach(el => {
+        el.disabled = state.safeMode;
       });
     }
 
-    // Buat tampilan kartu untuk masing-masing relay
-    const daftarRelay = document.getElementById("daftarRelay");
-    for (let i = 1; i <= JUMLAH_RELAY; i++) {
-      daftarRelay.innerHTML += `
-        <div class="kartu">
-          <div class="baris-atas">
-            <div class="info-relay">
-              <h3>Sakelar ${i}</h3>
-              <span id="sub-${i}">Status: Mati</span>
+    /* ==========================================================================
+       RENDER PANEL KONTROL & KPI
+       ========================================================================== */
+    function renderRelayCards() {
+      const grid = document.getElementById("relayGrid");
+      let html = "";
+
+      for (let i = 0; i < CHANNEL_COUNT; i++) {
+        const ch = i + 1;
+        const isOn = state.relays[i];
+        const sch = state.schedules[i];
+        const name = escapeHTML(state.names[i] || `Saluran ${ch}`);
+
+        html += `
+          <div class="card ${isOn ? "is-on" : ""}" id="card-${ch}">
+            <div class="relay-top">
+              <div class="relay-meta">
+                <div class="relay-name-row">
+                  <span class="relay-name" id="name-title-${ch}">${name}</span>
+                </div>
+                <span class="badge-pin">Relay ${HARDWARE_PINS[i].relay} • Btn ${HARDWARE_PINS[i].button}</span>
+                <span class="status-pill ${isOn ? "on" : ""}" id="pill-${ch}">
+                  ${isOn ? "● Sedang Menyala" : "○ Mati (Standby)"}
+                </span>
+              </div>
+              <button id="toggle-${ch}" class="toggle-btn guard-control ${isOn ? "on" : "off"}" onclick="toggleRelay(${ch})">
+                ${isOn ? "MENYALA" : "MATI"}
+              </button>
             </div>
-            <button id="tombol-${i}" class="tombol-sakelar mati" onclick="ubahStatus(${i})">MATI</button>
-          </div>
-          <div class="kotak-jadwal">
-            <label class="centang-jadwal">
-              <input type="checkbox" id="aktif-${i}"> Aktifkan Jadwal Harian
-            </label>
-            <div class="baris-jadwal">
-              <div class="grup-waktu">Nyala <input type="time" id="nyala-${i}" value="06:00"></div>
-              <div class="grup-waktu">Mati <input type="time" id="mati-${i}" value="18:00"></div>
-              <button class="tombol-simpan" onclick="simpanJadwal(${i})">Simpan</button>
+
+            <div class="schedule-box">
+              <div class="schedule-head">
+                <label class="switch-label">
+                  <input type="checkbox" class="guard-control" id="sch-en-${ch}" ${sch.enabled ? "checked" : ""}>
+                  Jadwal Harian
+                </label>
+                <span style="font-size: 0.72rem; color: var(--text-muted);" id="sch-badge-${ch}">
+                  ${sch.enabled ? "Aktif" : "Nonaktif"}
+                </span>
+              </div>
+              <div class="schedule-controls">
+                <label class="time-field">
+                  Nyala <input type="time" class="guard-control" id="sch-on-${ch}" value="${escapeHTML(sch.on)}">
+                </label>
+                <label class="time-field">
+                  Mati <input type="time" class="guard-control" id="sch-off-${ch}" value="${escapeHTML(sch.off)}">
+                </label>
+                <button class="btn btn-primary guard-control" style="padding: 7px 12px; font-size: 0.78rem;" onclick="saveScheduleFromCard(${ch})">
+                  Simpan
+                </button>
+              </div>
             </div>
           </div>
+        `;
+      }
+
+      grid.innerHTML = html;
+      applySafeModeUI();
+      updateKPIs();
+    }
+
+    function updateSingleRelayUI(index) {
+      const ch = index + 1;
+      const isOn = state.relays[index];
+      const card = document.getElementById(`card-${ch}`);
+      const pill = document.getElementById(`pill-${ch}`);
+      const btn = document.getElementById(`toggle-${ch}`);
+
+      if (card) card.classList.toggle("is-on", isOn);
+      if (pill) {
+        pill.classList.toggle("on", isOn);
+        pill.textContent = isOn ? "● Sedang Menyala" : "○ Mati (Standby)";
+      }
+      if (btn) {
+        btn.classList.toggle("on", isOn);
+        btn.classList.toggle("off", !isOn);
+        btn.textContent = isOn ? "MENYALA" : "MATI";
+      }
+      updateKPIs();
+    }
+
+    function updateSingleScheduleUI(index) {
+      const ch = index + 1;
+      const sch = state.schedules[index];
+      const enEl = document.getElementById(`sch-en-${ch}`);
+      const onEl = document.getElementById(`sch-on-${ch}`);
+      const offEl = document.getElementById(`sch-off-${ch}`);
+      const badgeEl = document.getElementById(`sch-badge-${ch}`);
+
+      // Hindari menimpa input saat pengguna sedang mengedit waktu
+      if (enEl && document.activeElement !== enEl) enEl.checked = sch.enabled;
+      if (onEl && document.activeElement !== onEl) onEl.value = sch.on;
+      if (offEl && document.activeElement !== offEl) offEl.value = sch.off;
+      if (badgeEl) badgeEl.textContent = sch.enabled ? "Aktif" : "Nonaktif";
+
+      updateKPIs();
+      if (document.getElementById("tab-jadwal").classList.contains("active")) {
+        renderScheduleTable();
+      }
+    }
+
+    function updateKPIs() {
+      const activeCount = state.relays.filter(Boolean).length;
+      const schCount = state.schedules.filter(s => s.enabled).length;
+      document.getElementById("kpiActive").textContent = `${activeCount} / ${CHANNEL_COUNT}`;
+      document.getElementById("kpiSchedules").textContent = `${schCount} / ${CHANNEL_COUNT}`;
+    }
+
+    /* ==========================================================================
+       MATRIKS JADWAL (TAB 2)
+       ========================================================================== */
+    function renderScheduleTable() {
+      const tbody = document.getElementById("scheduleTableBody");
+      let html = "";
+      for (let i = 0; i < CHANNEL_COUNT; i++) {
+        const ch = i + 1;
+        const sch = state.schedules[i];
+        html += `
+          <tr>
+            <td><strong>${escapeHTML(state.names[i])}</strong></td>
+            <td>
+              <label class="switch-label">
+                <input type="checkbox" class="guard-control" id="tbl-en-${ch}" ${sch.enabled ? "checked" : ""}>
+                ${sch.enabled ? "Aktif" : "Nonaktif"}
+              </label>
+            </td>
+            <td><input type="time" class="guard-control" id="tbl-on-${ch}" value="${escapeHTML(sch.on)}"></td>
+            <td><input type="time" class="guard-control" id="tbl-off-${ch}" value="${escapeHTML(sch.off)}"></td>
+            <td>
+              <button class="btn btn-primary guard-control" style="padding: 6px 12px; font-size: 0.78rem;" onclick="saveScheduleFromTable(${ch})">
+                Simpan
+              </button>
+            </td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = html;
+      applySafeModeUI();
+    }
+
+    function applyPresetAll(onTime, offTime) {
+      if (state.safeMode) return;
+      if (!ensureConnected()) return;
+
+      for (let i = 0; i < CHANNEL_COUNT; i++) {
+        const payload = { enabled: true, on: onTime, off: offTime };
+        mqttClient.publish(`${state.topic}/relay${i + 1}/schedule/set`, JSON.stringify(payload));
+      }
+      addLog("SYS", `Preset jadwal (${onTime} - ${offTime}) diterapkan ke semua saluran.`);
+      showToast(`Preset ${onTime} - ${offTime} dikirim ke ESP32`);
+    }
+
+    /* ==========================================================================
+       LOG AKTIVITAS (TAB 3)
+       ========================================================================== */
+    function addLog(channelTag, message) {
+      state.logs.unshift({
+        id: Date.now() + Math.random(),
+        channel: String(channelTag),
+        time: nowTimeStr(),
+        date: new Date().toLocaleDateString("id-ID"),
+        message: message
+      });
+      if (state.logs.length > 100) state.logs.length = 100;
+      safeStorageSet("esp32_logs", JSON.stringify(state.logs));
+
+      if (document.getElementById("tab-log").classList.contains("active")) {
+        renderLogs();
+      }
+    }
+
+    function renderLogs() {
+      const container = document.getElementById("logContainer");
+      const filter = document.getElementById("logFilter").value;
+      const filtered = filter === "ALL"
+        ? state.logs
+        : state.logs.filter(item => item.channel === filter);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="padding: 28px; text-align: center; color: var(--text-muted); font-size: 0.85rem;">Belum ada catatan aktivitas untuk filter ini.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <div class="log-row">
+          <div class="log-msg">${escapeHTML(item.message)}</div>
+          <div class="log-time">${escapeHTML(item.date)} ${escapeHTML(item.time)}</div>
         </div>
-      `;
+      `).join("");
     }
 
-    // Saat berhasil terhubung ke broker MQTT
-    klien.on("connect", () => {
-      document.getElementById("titikKoneksi").classList.add("terhubung");
-      document.getElementById("teksKoneksi").innerText = "Terhubung";
-      for (let i = 1; i <= JUMLAH_RELAY; i++) {
-        klien.subscribe(`${TOPIK_DASAR}/relay${i}/status`);
-        klien.subscribe(`${TOPIK_DASAR}/relay${i}/schedule/status`);
+    function clearLogs() {
+      state.logs = [];
+      safeStorageSet("esp32_logs", "[]");
+      renderLogs();
+      showToast("Riwayat log dibersihkan");
+    }
+
+    function exportLogsCSV() {
+      if (state.logs.length === 0) {
+        showToast("Tidak ada data log untuk diekspor");
+        return;
       }
-    });
+      const header = "Tanggal,Waktu,Kategori,Aktivitas\n";
+      const rows = state.logs.map(l =>
+        `"${l.date}","${l.time}","${l.channel}","${String(l.message).replace(/"/g, '""')}"`
+      ).join("\n");
 
-    // Saat koneksi terputus
-    klien.on("offline", () => {
-      document.getElementById("titikKoneksi").classList.remove("terhubung");
-      document.getElementById("teksKoneksi").innerText = "Terputus";
-    });
+      const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `log_relay_esp32_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("File CSV berhasil diunduh");
+    }
 
-    // Menerima pembaruan status atau jadwal dari ESP32
-    klien.on("message", (topik, pesan) => {
-      const isiPesan = pesan.toString();
-      for (let i = 1; i <= JUMLAH_RELAY; i++) {
-        if (topik === `${TOPIK_DASAR}/relay${i}/status`) {
-          const sedangNyala = (isiPesan === "ON");
-          statusRelay[i - 1] = sedangNyala;
-          const tombol = document.getElementById(`tombol-${i}`);
-          const sub = document.getElementById(`sub-${i}`);
-          
-          tombol.innerText = sedangNyala ? "MENYALA" : "MATI";
-          tombol.className = sedangNyala ? "tombol-sakelar nyala" : "tombol-sakelar mati";
-          sub.innerText = sedangNyala ? "Status: Sedang Aktif" : "Status: Mati";
-        } else if (topik === `${TOPIK_DASAR}/relay${i}/schedule/status`) {
-          const data = JSON.parse(isiPesan);
-          document.getElementById(`aktif-${i}`).checked = data.enabled;
-          document.getElementById(`nyala-${i}`).value = data.on;
-          document.getElementById(`mati-${i}`).value = data.off;
+    /* ==========================================================================
+       PENGATURAN & DIAGNOSTIK (TAB 4)
+       ========================================================================== */
+    function renderSettings() {
+      const nameGrid = document.getElementById("nameEditGrid");
+      nameGrid.innerHTML = state.names.map((nm, idx) => `
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="edit-name-${idx + 1}">Nama Saluran ${idx + 1}</label>
+          <input type="text" id="edit-name-${idx + 1}" maxlength="28" value="${escapeHTML(nm)}">
+        </div>
+      `).join("");
+
+      document.getElementById("cfgTopic").value = state.topic;
+      document.getElementById("cfgBroker").value = state.broker;
+      document.getElementById("diagClientId").textContent = state.clientId;
+      document.getElementById("diagTz").textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Jakarta";
+      updateThemeUI();
+
+      const pinBody = document.getElementById("pinoutTableBody");
+      pinBody.innerHTML = HARDWARE_PINS.map((p, idx) => `
+        <tr>
+          <td><strong>Saluran ${idx + 1}</strong></td>
+          <td>${escapeHTML(state.names[idx])}</td>
+          <td><code>${p.relay}</code></td>
+          <td><code>${p.button}</code></td>
+          <td><code>${escapeHTML(state.topic)}/relay${idx + 1}/cmd</code></td>
+        </tr>
+      `).join("");
+    }
+
+    function saveChannelNames() {
+      const newNames = [];
+      for (let i = 1; i <= CHANNEL_COUNT; i++) {
+        const val = document.getElementById(`edit-name-${i}`).value.trim();
+        newNames.push(val || `Saluran ${i}`);
+      }
+      state.names = newNames;
+      safeStorageSet("esp32_names", JSON.stringify(newNames));
+      renderRelayCards();
+      renderSettings();
+
+      // Sinkronisasi ke semua HP keluarga lain melalui MQTT retained topic
+      if (mqttClient && state.connected) {
+        mqttClient.publish(`${state.topic}/meta/names`, JSON.stringify(newNames), { retain: true });
+      }
+      addLog("SYS", "Label saluran diperbarui & disinkronkan.");
+      showToast("Nama saluran disimpan & disinkronkan");
+    }
+
+    function saveMqttConfig() {
+      const newTopic = document.getElementById("cfgTopic").value.trim().replace(/\/+$/, "");
+      const newBroker = document.getElementById("cfgBroker").value.trim();
+      if (!newTopic || !newBroker) {
+        showToast("Topik dan Alamat Broker tidak boleh kosong");
+        return;
+      }
+      state.topic = newTopic;
+      state.broker = newBroker;
+      safeStorageSet("esp32_topic", newTopic);
+      safeStorageSet("esp32_broker", newBroker);
+      document.getElementById("sidebarTopic").textContent = newTopic;
+
+      addLog("SYS", `Konfigurasi MQTT diubah ke topik "${newTopic}".`);
+      connectMQTT();
+      showToast("Menghubungkan ulang ke broker...");
+    }
+
+    function resetMqttConfig() {
+      state.topic = DEFAULT_TOPIC;
+      state.broker = DEFAULT_BROKER;
+      safeStorageSet("esp32_topic", DEFAULT_TOPIC);
+      safeStorageSet("esp32_broker", DEFAULT_BROKER);
+      renderSettings();
+      document.getElementById("sidebarTopic").textContent = DEFAULT_TOPIC;
+      connectMQTT();
+      showToast("Pengaturan MQTT dikembalikan ke default");
+    }
+
+    function runPingTest() {
+      if (!ensureConnected()) return;
+      state.pingSentAt = performance.now();
+      document.getElementById("diagLatency").textContent = "Mengukur...";
+      mqttClient.publish(`${state.topic}/meta/ping`, String(state.pingSentAt));
+    }
+
+    /* ==========================================================================
+       KOMUNIKASI MQTT (MULTI-USER SAFE & AUTO RECONNECT)
+       ========================================================================== */
+    function setConnStatus(statusKey, text) {
+      const dot = document.getElementById("connDot");
+      const label = document.getElementById("connText");
+      const kpiConn = document.getElementById("kpiConn");
+
+      dot.className = "dot";
+      if (statusKey === "online") {
+        dot.classList.add("online");
+        kpiConn.textContent = "Online";
+        kpiConn.style.color = "var(--status-on)";
+      } else if (statusKey === "error") {
+        dot.classList.add("error");
+        kpiConn.textContent = "Terputus";
+        kpiConn.style.color = "var(--warn-text)";
+      } else {
+        kpiConn.textContent = "Menghubungkan";
+        kpiConn.style.color = "var(--text-primary)";
+      }
+      label.textContent = text;
+    }
+
+    function connectMQTT() {
+      if (mqttClient) {
+        try { mqttClient.end(true); } catch (e) {}
+        mqttClient = null;
+      }
+
+      state.connected = false;
+      setConnStatus("connecting", "Menghubungkan...");
+      document.getElementById("sidebarTopic").textContent = state.topic;
+
+      mqttClient = mqtt.connect(state.broker, {
+        clientId: state.clientId,
+        clean: true,
+        connectTimeout: 8000,
+        reconnectPeriod: 3000,
+        keepalive: 30
+      });
+
+      mqttClient.on("connect", () => {
+        state.connected = true;
+        setConnStatus("online", "Terhubung (MQTT)");
+        document.getElementById("kpiLastSync").textContent = "Sinkron: " + nowTimeStr();
+
+        for (let i = 1; i <= CHANNEL_COUNT; i++) {
+          mqttClient.subscribe(`${state.topic}/relay${i}/status`);
+          mqttClient.subscribe(`${state.topic}/relay${i}/schedule/status`);
         }
+        mqttClient.subscribe(`${state.topic}/meta/names`);
+        mqttClient.subscribe(`${state.topic}/meta/ping`);
+
+        addLog("SYS", `Terhubung ke Broker MQTT (${state.topic}).`);
+      });
+
+      mqttClient.on("reconnect", () => {
+        state.connected = false;
+        setConnStatus("connecting", "Menyambung ulang...");
+      });
+
+      mqttClient.on("offline", () => {
+        state.connected = false;
+        setConnStatus("error", "Terputus (Offline)");
+      });
+
+      mqttClient.on("error", () => {
+        state.connected = false;
+        setConnStatus("error", "Gagal Terhubung");
+      });
+
+      mqttClient.on("message", (topic, payload) => {
+        const msg = payload.toString();
+        document.getElementById("kpiLastSync").textContent = "Pembaruan: " + nowTimeStr();
+
+        // Ping echo test
+        if (topic === `${state.topic}/meta/ping` && state.pingSentAt > 0) {
+          const rtt = Math.round(performance.now() - state.pingSentAt);
+          document.getElementById("diagLatency").textContent = `${rtt} ms (Stabil)`;
+          state.pingSentAt = 0;
+          showToast(`Latensi Broker: ${rtt} ms`);
+          return;
+        }
+
+        // Sinkronisasi nama saluran antar perangkat
+        if (topic === `${state.topic}/meta/names`) {
+          try {
+            const parsedNames = JSON.parse(msg);
+            if (Array.isArray(parsedNames) && parsedNames.length === CHANNEL_COUNT) {
+              state.names = parsedNames.map((n, idx) => String(n || `Saluran ${idx + 1}`).slice(0, 28));
+              safeStorageSet("esp32_names", JSON.stringify(state.names));
+              for (let i = 0; i < CHANNEL_COUNT; i++) {
+                const titleEl = document.getElementById(`name-title-${i + 1}`);
+                if (titleEl) titleEl.textContent = state.names[i];
+              }
+              if (document.getElementById("tab-pengaturan").classList.contains("active")) {
+                renderSettings();
+              }
+            }
+          } catch (e) {}
+          return;
+        }
+
+        for (let i = 0; i < CHANNEL_COUNT; i++) {
+          const ch = i + 1;
+          if (topic === `${state.topic}/relay${ch}/status`) {
+            const nextState = (msg === "ON");
+            if (state.relays[i] !== nextState) {
+              addLog(ch, `${state.names[i]} berubah menjadi ${nextState ? "MENYALA" : "MATI"}.`);
+            }
+            state.relays[i] = nextState;
+            updateSingleRelayUI(i);
+          } else if (topic === `${state.topic}/relay${ch}/schedule/status`) {
+            try {
+              const data = JSON.parse(msg);
+              if (data && typeof data === "object") {
+                const validTime = /^\d{2}:\d{2}$/;
+                state.schedules[i] = {
+                  enabled: Boolean(data.enabled),
+                  on: validTime.test(data.on) ? data.on : "06:00",
+                  off: validTime.test(data.off) ? data.off : "18:00"
+                };
+                updateSingleScheduleUI(i);
+              }
+            } catch (e) {}
+          }
+        }
+      });
+    }
+
+    function ensureConnected() {
+      if (!mqttClient || !state.connected) {
+        showToast("Koneksi ke server belum siap. Mohon tunggu sebentar.");
+        return false;
       }
+      return true;
+    }
+
+    /* ==========================================================================
+       AKSI KONTROL RELAY & JADWAL
+       ========================================================================== */
+    function toggleRelay(ch) {
+      if (state.safeMode) return;
+      if (!ensureConnected()) return;
+      const nextCmd = state.relays[ch - 1] ? "OFF" : "ON";
+      mqttClient.publish(`${state.topic}/relay${ch}/cmd`, nextCmd);
+    }
+
+    function sendSchedule(ch, enabled, onTime, offTime) {
+      if (state.safeMode) return;
+      if (!ensureConnected()) return;
+
+      if (!onTime || !offTime) {
+        showToast("Harap isi jam nyala dan jam mati dengan benar");
+        return;
+      }
+      if (enabled && onTime === offTime) {
+        showToast("Peringatan: Jam Nyala dan Jam Mati tidak boleh sama");
+        return;
+      }
+
+      const payload = { enabled: Boolean(enabled), on: onTime, off: offTime };
+      mqttClient.publish(`${state.topic}/relay${ch}/schedule/set`, JSON.stringify(payload));
+      addLog(ch, `Jadwal ${state.names[ch - 1]} diperbarui (${enabled ? "Aktif" : "Nonaktif"}: ${onTime} - ${offTime}).`);
+      showToast(`Jadwal ${state.names[ch - 1]} berhasil disimpan`);
+    }
+
+    function saveScheduleFromCard(ch) {
+      const enabled = document.getElementById(`sch-en-${ch}`).checked;
+      const onTime  = document.getElementById(`sch-on-${ch}`).value;
+      const offTime = document.getElementById(`sch-off-${ch}`).value;
+      sendSchedule(ch, enabled, onTime, offTime);
+    }
+
+    function saveScheduleFromTable(ch) {
+      const enabled = document.getElementById(`tbl-en-${ch}`).checked;
+      const onTime  = document.getElementById(`tbl-on-${ch}`).value;
+      const offTime = document.getElementById(`tbl-off-${ch}`).value;
+      sendSchedule(ch, enabled, onTime, offTime);
+    }
+
+    /* ==========================================================================
+       MODAL KONFIRMASI KONTROL MASSAL
+       ========================================================================== */
+    function confirmBulkAction(turnOn) {
+      if (state.safeMode) return;
+      if (!ensureConnected()) return;
+
+      const modal = document.getElementById("confirmModal");
+      document.getElementById("modalTitle").textContent = turnOn ? "Nyalakan Semua Saluran?" : "Matikan Semua Saluran?";
+      document.getElementById("modalDesc").textContent = turnOn
+        ? "Seluruh 4 relay di perangkat ESP32 akan diaktifkan secara bersamaan."
+        : "Seluruh 4 relay di perangkat ESP32 akan dimatikan secara bersamaan.";
+
+      const confirmBtn = document.getElementById("modalConfirmBtn");
+      confirmBtn.className = turnOn ? "btn btn-success" : "btn btn-danger-soft";
+      confirmBtn.onclick = function () {
+        const cmd = turnOn ? "ON" : "OFF";
+        for (let i = 1; i <= CHANNEL_COUNT; i++) {
+          mqttClient.publish(`${state.topic}/relay${i}/cmd`, cmd);
+        }
+        addLog("SYS", `Perintah massal: ${turnOn ? "Nyalakan Semua" : "Matikan Semua"} dikirim.`);
+        showToast(turnOn ? "Perintah nyalakan semua dikirim" : "Perintah matikan semua dikirim");
+        closeModal();
+      };
+
+      modal.classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("confirmModal").classList.remove("open");
+    }
+
+    // Tutup modal jika klik di area backdrop luar
+    document.getElementById("confirmModal").addEventListener("click", function (e) {
+      if (e.target === this) closeModal();
     });
 
-    // Mengirim perintah ON/OFF ke ESP32
-    function ubahStatus(saluran) {
-      if (modeAmanAktif) return;
-      const perintahBerikutnya = statusRelay[saluran - 1] ? "OFF" : "ON";
-      klien.publish(`${TOPIK_DASAR}/relay${saluran}/cmd`, perintahBerikutnya);
+    /* ==========================================================================
+       JAM REAL-TIME & INISIALISASI AWAL
+       ========================================================================== */
+    function startClock() {
+      const el = document.getElementById("liveClock");
+      const tick = () => { el.textContent = nowTimeStr() + " WIB"; };
+      tick();
+      setInterval(tick, 1000);
     }
 
-    // Mengirim pengaturan jadwal ke ESP32
-    function simpanJadwal(saluran) {
-      if (modeAmanAktif) return;
-      const dataJadwal = {
-        enabled: document.getElementById(`aktif-${saluran}`).checked,
-        on: document.getElementById(`nyala-${saluran}`).value,
-        off: document.getElementById(`mati-${saluran}`).value
-      };
-      klien.publish(`${TOPIK_DASAR}/relay${saluran}/schedule/set`, JSON.stringify(dataJadwal));
-      tampilkanPesan(`Jadwal Sakelar ${saluran} berhasil disimpan`);
-    }
+    window.addEventListener("DOMContentLoaded", () => {
+      updateThemeUI();
+      renderRelayCards();
+      applySafeModeUI();
+      startClock();
+      connectMQTT();
+    });
   </script>
 </body>
 </html>
