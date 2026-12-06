@@ -23,25 +23,54 @@
       color: var(--teks);
       display: flex;
       justify-content: center;
-      padding: 24px 16px;
+      padding: 84px 16px 24px; /* Jarak atas agar konten tidak tertutup navbar */
       min-height: 100vh;
     }
-    .wadah { width: 100%; max-width: 440px; }
-    header { text-align: center; margin-bottom: 24px; }
-    header h2 { font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; }
+
+    /* --- NAVIGASI BAR FIXED --- */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: rgba(24, 24, 27, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--garis);
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      padding: 0 16px;
+    }
+    .navbar-isi {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .navbar-judul {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
     .status-koneksi {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       color: var(--redup);
-      background: var(--kartu);
-      padding: 6px 12px;
+      background: var(--latar);
+      padding: 6px 10px;
       border-radius: 99px;
       border: 1px solid var(--garis);
     }
-    .titik { width: 8px; height: 8px; border-radius: 50%; background: #eab308; }
+    .titik { width: 8px; height: 8px; border-radius: 50%; background: #eab308; flex-shrink: 0; }
     .titik.terhubung { background: var(--nyala); box-shadow: 0 0 8px var(--nyala); }
+
+    /* --- KONTEN UTAMA --- */
+    .wadah { width: 100%; max-width: 440px; }
     .kartu {
       background: var(--kartu);
       padding: 18px;
@@ -117,14 +146,18 @@
   </style>
 </head>
 <body>
-  <div class="wadah">
-    <header>
-      <h2>Kontrol Relay Pintar</h2>
+
+  <nav class="navbar">
+    <div class="navbar-isi">
+      <div class="navbar-judul">Kontrol Relay</div>
       <div class="status-koneksi">
         <span id="titikKoneksi" class="titik"></span>
-        <span id="teksKoneksi">Menghubungkan ke server...</span>
+        <span id="teksKoneksi">Menghubungkan...</span>
       </div>
-    </header>
+    </div>
+  </nav>
+
+  <div class="wadah">
     <div id="daftarRelay"></div>
   </div>
 
@@ -164,7 +197,7 @@
     // Saat berhasil terhubung ke broker MQTT
     klien.on("connect", () => {
       document.getElementById("titikKoneksi").classList.add("terhubung");
-      document.getElementById("teksKoneksi").innerText = "Terhubung ke Server";
+      document.getElementById("teksKoneksi").innerText = "Terhubung";
       for (let i = 1; i <= JUMLAH_RELAY; i++) {
         klien.subscribe(`${TOPIK_DASAR}/relay${i}/status`);
         klien.subscribe(`${TOPIK_DASAR}/relay${i}/schedule/status`);
@@ -174,7 +207,7 @@
     // Saat koneksi terputus
     klien.on("offline", () => {
       document.getElementById("titikKoneksi").classList.remove("terhubung");
-      document.getElementById("teksKoneksi").innerText = "Terputus, menghubungkan ulang...";
+      document.getElementById("teksKoneksi").innerText = "Terputus";
     });
 
     // Menerima pembaruan status atau jadwal dari ESP32
