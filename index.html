@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8">
@@ -29,764 +30,765 @@
       --border: #CFC5AC;
       --border-strong: #B8AC90;
 
-      --text-primary: #252422;
-      --text-secondary: #5E594F;
-      --text-muted: #7C766A;
-
-      --accent-primary: #0F4C81;
-      --accent-primary-hover: #0B3A63;
-      --accent-soft: rgba(15, 76, 129, 0.12);
-      --accent-secondary: #C9A96E;
-
-      --status-on: #3D7A5E;
-      --status-on-bg: rgba(61, 122, 94, 0.15);
-      --status-off: #CFC6B2;
-      --status-off-text: #3A3832;
-
-      --warn-bg: #F4DFD4;
-      --warn-border: #DFB5A1;
-      --warn-text: #A44A32;
-
-      --shadow-sm: 0 2px 6px rgba(37, 36, 34, 0.05);
-      --shadow-md: 0 8px 24px rgba(37, 36, 34, 0.08);
-    }
-
-    [data-theme="dark"] {
-      --bg-canvas: #0B0B0D;
-      --bg-surface: #141418;
-      --bg-subtle: #1C1C22;
-      --bg-navbar: rgba(20, 20, 24, 0.90);
-      --border: #2A2A32;
-      --border-strong: #3C3C47;
-
-      --text-primary: #F4F3EF;
-      --text-secondary: #B0AEA6;
-      --text-muted: #7D7B74;
-
-      --accent-primary: #C9A96E;
-      --accent-primary-hover: #D9BC84;
-      --accent-soft: rgba(201, 169, 110, 0.16);
-      --accent-secondary: #5B8DBE;
-
-      --status-on: #4E9F76;
-      --status-on-bg: rgba(78, 159, 118, 0.18);
-      --status-off: #26262E;
-      --status-off-text: #D1CFC7;
-
-      --warn-bg: rgba(184, 93, 67, 0.18);
-      --warn-border: rgba(217, 130, 102, 0.4);
-      --warn-text: #E9967A;
-
-      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
-      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.55);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-canvas);
-      color: var(--text-primary);
-      line-height: 1.5;
-      min-height: 100vh;
-      transition: background-color 0.25s ease, color 0.25s ease;
-      padding-top: 68px;
-      padding-bottom: 84px;
-    }
-
-    button, input, select { font-family: inherit; }
-
-    .topbar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 68px;
-      background: var(--bg-navbar);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-      z-index: 1000;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 16px;
-      gap: 12px;
-    }
-
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: var(--accent-primary);
-      color: #FFFFFF;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      box-shadow: var(--shadow-sm);
-    }
-    [data-theme="dark"] .brand-icon { color: #0B0B0D; }
-
-    .brand-text { display: flex; flex-direction: column; min-width: 0; }
-    .brand-title { font-size: 0.98rem; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .brand-sub { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #D9A05B; flex-shrink: 0; }
-    .dot.online { background: var(--status-on); box-shadow: 0 0 8px var(--status-on); }
-    .dot.error { background: var(--warn-text); }
-
-    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-
-    .clock-pill {
-      display: none;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 99px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      font-size: 0.78rem;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-secondary);
-    }
-
-    .nav-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      height: 38px;
-      padding: 0 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .nav-btn:hover { border-color: var(--border-strong); background: var(--bg-subtle); }
-    .nav-btn:active { transform: scale(0.96); }
-    .nav-btn.locked { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
-    .nav-btn-label { display: none; }
-
-    .app-shell { display: flex; max-width: 1280px; margin: 0 auto; padding: 20px 16px; gap: 24px; }
-    .sidebar { display: none; width: 240px; flex-shrink: 0; }
-
-    .sidebar-sticky {
-      position: sticky;
-      top: 88px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .sidebar-label {
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-      padding: 6px 10px 4px;
-    }
-
-    .menu-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      padding: 11px 12px;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.15s ease;
-    }
-
-    .menu-item:hover { background: var(--bg-subtle); color: var(--text-primary); }
-    .menu-item.active { background: var(--accent-primary); color: #FFFFFF; box-shadow: var(--shadow-sm); }
-    [data-theme="dark"] .menu-item.active { color: #0B0B0D; }
-
-    .sidebar-footer {
-      margin-top: 10px;
-      padding: 12px 10px 0;
-      border-top: 1px solid var(--border);
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    .main-content { flex: 1; min-width: 0; }
-    .tab-panel { display: none; animation: fadeIn 0.2s ease; }
-    .tab-panel.active { display: block; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 64px;
-      background: var(--bg-navbar);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
-      z-index: 1000;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding-bottom: env(safe-area-inset-bottom);
-    }
-
-    .bottom-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 0.66rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .bottom-item.active { color: var(--accent-primary); }
-
-    .section-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .section-title h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
-    .section-title p { font-size: 0.85rem; color: var(--text-secondary); }
-    .bulk-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 14px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      text-decoration: none;
-    }
-    .btn:active:not(:disabled) { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--accent-primary); color: #FFFFFF; }
-    [data-theme="dark"] .btn-primary { color: #0B0B0D; }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-primary-hover); }
-    .btn-success { background: var(--status-on); color: #FFFFFF; }
-    .btn-outline { background: var(--bg-surface); border-color: var(--border); color: var(--text-primary); }
-    .btn-outline:hover:not(:disabled) { background: var(--bg-subtle); }
-    .btn-danger-soft { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
-
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
-    .kpi-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow-sm); }
-    .kpi-label { font-size: 0.74rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
-    .kpi-value { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-primary); }
-    .kpi-note { font-size: 0.74rem; color: var(--text-secondary); margin-top: 3px; word-break: break-word; }
-
-    .alert-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      background: var(--warn-bg);
-      border: 1px solid var(--warn-border);
-      color: var(--warn-text);
-      padding: 13px 16px;
-      border-radius: 14px;
-      margin-bottom: 16px;
-      font-size: 0.84rem;
-    }
-    .alert-banner.visible { display: flex; }
-
-    .relay-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
-
-    .card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: var(--shadow-sm);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .card.is-on { border-color: var(--status-on); }
-
-    .relay-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
-    .relay-meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-    .relay-name { font-size: 1.05rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .badge-row { display: flex; flex-wrap: wrap; gap: 5px; }
-    .badge-pin {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: var(--bg-subtle);
-      color: var(--text-secondary);
-      border: 1px solid var(--border);
-      width: fit-content;
-    }
-    .badge-feat {
-      display: inline-flex;
-      align-items: center;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: var(--accent-soft);
-      color: var(--accent-primary);
-    }
-
-    .status-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
-    .status-pill.on { color: var(--status-on); }
-
-    .toggle-btn {
-      padding: 11px 20px;
-      min-width: 116px;
-      border-radius: 12px;
-      border: none;
-      font-size: 0.86rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      flex-shrink: 0;
-    }
-    .toggle-btn:active:not(:disabled) { transform: scale(0.95); }
-    .toggle-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .toggle-btn.off { background: var(--status-off); color: var(--status-off-text); }
-    .toggle-btn.on { background: var(--status-on); color: #FFFFFF; box-shadow: 0 4px 14px rgba(61, 122, 94, 0.30); }
-    .toggle-btn.pending { background: var(--accent-soft); color: var(--accent-primary); border: 1px solid var(--accent-primary); }
-
-    .schedule-box {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      transition: border-color 0.2s ease;
-    }
-    .schedule-box.active-sch { border-color: var(--accent-primary); }
-
-    .subtab-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      padding: 3px;
-      border-radius: 10px;
-      margin-bottom: 12px;
-    }
-
-    .subtab-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      padding: 6px 8px;
-      border-radius: 7px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .subtab-btn.active { background: var(--accent-primary); color: #FFFFFF; }
-    [data-theme="dark"] .subtab-btn.active { color: #0B0B0D; }
-
-    .schedule-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
-    .sch-title-group { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .sch-title { font-size: 0.84rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .sch-summary { font-size: 0.74rem; color: var(--text-secondary); line-height: 1.35; }
-    .sch-summary.active-text { color: var(--status-on); font-weight: 600; }
-
-    .sync-badge {
-      font-size: 0.66rem;
-      padding: 1px 7px;
-      border-radius: 99px;
-      font-weight: 700;
-      background: var(--status-on-bg);
-      color: var(--status-on);
-      opacity: 0;
-      transition: opacity 0.2s ease;
-    }
-    .sync-badge.visible { opacity: 1; }
-    .sync-badge.saving { background: var(--accent-soft); color: var(--accent-primary); }
-    .sync-badge.warn { background: var(--warn-bg); color: var(--warn-text); }
-
-    .ios-switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
-    .ios-switch input { opacity: 0; width: 0; height: 0; }
-    .ios-slider {
-      position: absolute;
-      cursor: pointer;
-      inset: 0;
-      background-color: var(--status-off);
-      border-radius: 99px;
-      transition: 0.25s ease;
-      border: 1px solid var(--border-strong);
-    }
-    .ios-slider::before {
-      position: absolute;
-      content: "";
-      height: 20px;
-      width: 20px;
-      left: 2px;
-      top: 50%;
-      transform: translateY(-50%);
-      background-color: #FFFFFF;
-      border-radius: 50%;
-      transition: 0.25s ease;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-    }
-    .ios-switch input:checked + .ios-slider { background-color: var(--status-on); border-color: var(--status-on); }
-    .ios-switch input:checked + .ios-slider::before { transform: translate(20px, -50%); }
-    .ios-switch input:disabled + .ios-slider { opacity: 0.45; cursor: not-allowed; }
-
-    .timeline-wrap { margin: 8px 0 10px; }
-    .timeline-track {
-      position: relative;
-      height: 8px;
-      border-radius: 99px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      overflow: hidden;
-    }
-    .timeline-segment { position: absolute; top: 0; bottom: 0; background: var(--status-on); opacity: 0.85; transition: all 0.25s ease; }
-    .timeline-segment.disabled { background: var(--text-muted); opacity: 0.25; }
-    .timeline-labels { display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--text-muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
-
-    .preset-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-    .preset-chip {
-      border: 1px solid var(--border);
-      background: var(--bg-surface);
-      color: var(--text-secondary);
-      padding: 4px 9px;
-      border-radius: 99px;
-      font-size: 0.71rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .preset-chip:hover:not(:disabled) { border-color: var(--accent-primary); color: var(--text-primary); background: var(--accent-soft); }
-    .preset-chip.selected { background: var(--accent-soft); border-color: var(--accent-primary); color: var(--accent-primary); }
-    .preset-chip:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .time-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .time-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
-    .time-card-top { display: flex; justify-content: space-between; align-items: center; }
-    .time-card-top span { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
-
-    .step-group { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-    .step-btn {
-      border: 1px solid var(--border);
-      background: var(--bg-subtle);
-      color: var(--text-secondary);
-      border-radius: 6px;
-      padding: 3px 0;
-      font-size: 0.69rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .step-btn:hover:not(:disabled) { border-color: var(--accent-primary); color: var(--text-primary); }
-    .step-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    input[type="time"],
-    input[type="number"],
-    input[type="text"],
-    input[type="password"],
-    select {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      border: 1px solid var(--border);
-      padding: 6px 8px;
-      border-radius: 8px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      outline: none;
-      width: 100%;
-      min-width: 0;
-      transition: border-color 0.15s ease;
-    }
-    .time-card input[type="time"] { background: var(--bg-subtle); padding: 5px 6px; font-size: 0.88rem; text-align: center; }
-    input:focus, select:focus { border-color: var(--accent-primary); }
-    input:disabled, select:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    .days-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
-    .days-label { font-size: 0.71rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
-    .days-quick { display: flex; gap: 6px; }
-    .days-quick button { border: none; background: transparent; color: var(--accent-primary); font-size: 0.7rem; font-weight: 700; cursor: pointer; padding: 0; }
-    .days-quick button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-    .day-chip {
-      border: 1px solid var(--border);
-      background: var(--bg-surface);
-      color: var(--text-secondary);
-      border-radius: 8px;
-      padding: 6px 0;
-      font-size: 0.7rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.15s ease;
-    }
-    .day-chip.active { background: var(--accent-primary); border-color: var(--accent-primary); color: #FFFFFF; }
-    [data-theme="dark"] .day-chip.active { color: #0B0B0D; }
-    .day-chip:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .timer-pane { display: none; }
-    .timer-pane.active { display: block; }
-    .sch-pane { display: none; }
-    .sch-pane.active { display: block; }
-
-    .timer-status-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .timer-status-card.running { border-color: var(--status-on); background: var(--status-on-bg); }
-    .timer-countdown { font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-primary); }
-    .timer-desc { font-size: 0.72rem; color: var(--text-secondary); }
-
-    .timer-quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-    .timer-custom-row { display: grid; grid-template-columns: 68px minmax(0, 1fr) auto; gap: 6px; align-items: center; }
-
-    .dev-toolbar {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .dev-channel-list { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 18px; }
-
-    .dev-ch-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: var(--shadow-sm);
-    }
-    .dev-ch-card.has-conflict { border-color: var(--warn-text); }
-
-    .dev-ch-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .dev-form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .dev-field { display: flex; flex-direction: column; gap: 4px; }
-    .dev-field label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
-
-    .dev-features-box {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-    .dev-features-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
-
-    .dev-feat-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-
-    .dev-check-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .dev-inch-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding-top: 6px;
-      border-top: 1px dashed var(--border);
-    }
-
-    .gpio-guide {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      margin-bottom: 16px;
-    }
-
-    .mqtt-console {
-      background: #0B0B0D;
-      color: #D1CFC7;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.75rem;
-      max-height: 220px;
-      overflow-y: auto;
-      line-height: 1.45;
-    }
-    .mqtt-console-line { border-bottom: 1px solid #1E1E24; padding: 3px 0; word-break: break-all; }
-
-    .wifi-status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 99px;
-      font-size: 0.75rem;
-      font-weight: 700;
-    }
-    .wifi-status-pill.ok { background: var(--status-on-bg); color: var(--status-on); }
-    .wifi-status-pill.off { background: var(--warn-bg); color: var(--warn-text); }
-
-    .wifi-info-note {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-      line-height: 1.55;
-    }
-
-    .table-wrap { overflow-x: auto; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-sm); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 680px; }
-    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    th { background: var(--bg-subtle); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); font-weight: 700; }
-    tr:last-child td { border-bottom: none; }
-
-    .log-list { display: flex; flex-direction: column; max-height: 460px; overflow-y: auto; }
-    .log-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 0.83rem; }
-    .log-row:last-child { border-bottom: none; }
-    .log-msg { font-weight: 500; color: var(--text-primary); }
-    .log-time { font-size: 0.74rem; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-    .settings-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
-    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
-    .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
-    .form-group input { padding: 9px 12px; font-weight: 500; }
-    .name-edit-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 2000;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 18px; padding: 22px; max-width: 380px; width: 100%; box-shadow: var(--shadow-md); }
-    .modal-box h3 { font-size: 1.05rem; margin-bottom: 8px; }
-    .modal-box p { font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 18px; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
-
-    .toast {
-      position: fixed;
-      bottom: 78px;
-      left: 50%;
-      transform: translateX(-50%) translateY(40px);
-      background: var(--text-primary);
-      color: var(--bg-surface);
-      padding: 11px 18px;
-      border-radius: 99px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      box-shadow: var(--shadow-md);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 2100;
-      max-width: 90vw;
-      text-align: center;
-    }
-    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-
-    @media (min-width: 640px) {
-      .clock-pill { display: inline-flex; }
-      .nav-btn-label { display: inline; }
-      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
-      .relay-grid { grid-template-columns: repeat(2, 1fr); }
-      .name-edit-grid { grid-template-columns: repeat(2, 1fr); }
-      .dev-form-grid { grid-template-columns: repeat(3, 1fr); }
-      .dev-feat-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    @media (min-width: 960px) {
-      body { padding-bottom: 24px; }
-      .sidebar { display: block; }
-      .bottom-nav { display: none; }
-      .toast { bottom: 24px; }
-      .settings-grid { grid-template-columns: repeat(2, 1fr); }
-      .dev-channel-list { grid-template-columns: repeat(2, 1fr); }
-    }
+  --text-primary: #252422;
+  --text-secondary: #5E594F;
+  --text-muted: #7C766A;
+
+  --accent-primary: #0F4C81;
+  --accent-primary-hover: #0B3A63;
+  --accent-soft: rgba(15, 76, 129, 0.12);
+  --accent-secondary: #C9A96E;
+
+  --status-on: #3D7A5E;
+  --status-on-bg: rgba(61, 122, 94, 0.15);
+  --status-off: #CFC6B2;
+  --status-off-text: #3A3832;
+
+  --warn-bg: #F4DFD4;
+  --warn-border: #DFB5A1;
+  --warn-text: #A44A32;
+
+  --shadow-sm: 0 2px 6px rgba(37, 36, 34, 0.05);
+  --shadow-md: 0 8px 24px rgba(37, 36, 34, 0.08);
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #0B0B0D;
+  --bg-surface: #141418;
+  --bg-subtle: #1C1C22;
+  --bg-navbar: rgba(20, 20, 24, 0.90);
+  --border: #2A2A32;
+  --border-strong: #3C3C47;
+
+  --text-primary: #F4F3EF;
+  --text-secondary: #B0AEA6;
+  --text-muted: #7D7B74;
+
+  --accent-primary: #C9A96E;
+  --accent-primary-hover: #D9BC84;
+  --accent-soft: rgba(201, 169, 110, 0.16);
+  --accent-secondary: #5B8DBE;
+
+  --status-on: #4E9F76;
+  --status-on-bg: rgba(78, 159, 118, 0.18);
+  --status-off: #26262E;
+  --status-off-text: #D1CFC7;
+
+  --warn-bg: rgba(184, 93, 67, 0.18);
+  --warn-border: rgba(217, 130, 102, 0.4);
+  --warn-text: #E9967A;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  line-height: 1.5;
+  min-height: 100vh;
+  transition: background-color 0.25s ease, color 0.25s ease;
+  padding-top: 68px;
+  padding-bottom: 84px;
+}
+
+button, input, select { font-family: inherit; }
+
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 68px;
+  background: var(--bg-navbar);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  gap: 12px;
+}
+
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--accent-primary);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
+}
+[data-theme="dark"] .brand-icon { color: #0B0B0D; }
+
+.brand-text { display: flex; flex-direction: column; min-width: 0; }
+.brand-title { font-size: 0.98rem; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-sub { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #D9A05B; flex-shrink: 0; }
+.dot.online { background: var(--status-on); box-shadow: 0 0 8px var(--status-on); }
+.dot.error { background: var(--warn-text); }
+
+.topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+.clock-pill {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nav-btn:hover { border-color: var(--border-strong); background: var(--bg-subtle); }
+.nav-btn:active { transform: scale(0.96); }
+.nav-btn.locked { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+.nav-btn-label { display: none; }
+
+.app-shell { display: flex; max-width: 1280px; margin: 0 auto; padding: 20px 16px; gap: 24px; }
+.sidebar { display: none; width: 240px; flex-shrink: 0; }
+
+.sidebar-sticky {
+  position: sticky;
+  top: 88px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sidebar-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  padding: 6px 10px 4px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.menu-item:hover { background: var(--bg-subtle); color: var(--text-primary); }
+.menu-item.active { background: var(--accent-primary); color: #FFFFFF; box-shadow: var(--shadow-sm); }
+[data-theme="dark"] .menu-item.active { color: #0B0B0D; }
+
+.sidebar-footer {
+  margin-top: 10px;
+  padding: 12px 10px 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.main-content { flex: 1; min-width: 0; }
+.tab-panel { display: none; animation: fadeIn 0.2s ease; }
+.tab-panel.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: var(--bg-navbar);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+  z-index: 1000;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.bottom-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.66rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bottom-item.active { color: var(--accent-primary); }
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.section-title h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+.section-title p { font-size: 0.85rem; color: var(--text-secondary); }
+.bulk-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-decoration: none;
+}
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--accent-primary); color: #FFFFFF; }
+[data-theme="dark"] .btn-primary { color: #0B0B0D; }
+.btn-primary:hover:not(:disabled) { background: var(--accent-primary-hover); }
+.btn-success { background: var(--status-on); color: #FFFFFF; }
+.btn-outline { background: var(--bg-surface); border-color: var(--border); color: var(--text-primary); }
+.btn-outline:hover:not(:disabled) { background: var(--bg-subtle); }
+.btn-danger-soft { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+.kpi-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow-sm); }
+.kpi-label { font-size: 0.74rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+.kpi-value { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.kpi-note { font-size: 0.74rem; color: var(--text-secondary); margin-top: 3px; word-break: break-word; }
+
+.alert-banner {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn-text);
+  padding: 13px 16px;
+  border-radius: 14px;
+  margin-bottom: 16px;
+  font-size: 0.84rem;
+}
+.alert-banner.visible { display: flex; }
+
+.relay-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.card.is-on { border-color: var(--status-on); }
+
+.relay-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.relay-meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.relay-name { font-size: 1.05rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.badge-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.badge-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  width: fit-content;
+}
+.badge-feat {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+}
+
+.status-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+.status-pill.on { color: var(--status-on); }
+
+.toggle-btn {
+  padding: 11px 20px;
+  min-width: 116px;
+  border-radius: 12px;
+  border: none;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+.toggle-btn:active:not(:disabled) { transform: scale(0.95); }
+.toggle-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.toggle-btn.off { background: var(--status-off); color: var(--status-off-text); }
+.toggle-btn.on { background: var(--status-on); color: #FFFFFF; box-shadow: 0 4px 14px rgba(61, 122, 94, 0.30); }
+.toggle-btn.pending { background: var(--accent-soft); color: var(--accent-primary); border: 1px solid var(--accent-primary); }
+
+.schedule-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  transition: border-color 0.2s ease;
+}
+.schedule-box.active-sch { border-color: var(--accent-primary); }
+
+.subtab-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  padding: 3px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+
+.subtab-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 6px 8px;
+  border-radius: 7px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.subtab-btn.active { background: var(--accent-primary); color: #FFFFFF; }
+[data-theme="dark"] .subtab-btn.active { color: #0B0B0D; }
+
+.schedule-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.sch-title-group { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sch-title { font-size: 0.84rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sch-summary { font-size: 0.74rem; color: var(--text-secondary); line-height: 1.35; }
+.sch-summary.active-text { color: var(--status-on); font-weight: 600; }
+
+.sync-badge {
+  font-size: 0.66rem;
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-weight: 700;
+  background: var(--status-on-bg);
+  color: var(--status-on);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.sync-badge.visible { opacity: 1; }
+.sync-badge.saving { background: var(--accent-soft); color: var(--accent-primary); }
+.sync-badge.warn { background: var(--warn-bg); color: var(--warn-text); }
+
+.ios-switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+.ios-switch input { opacity: 0; width: 0; height: 0; }
+.ios-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: var(--status-off);
+  border-radius: 99px;
+  transition: 0.25s ease;
+  border: 1px solid var(--border-strong);
+}
+.ios-slider::before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: #FFFFFF;
+  border-radius: 50%;
+  transition: 0.25s ease;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.ios-switch input:checked + .ios-slider { background-color: var(--status-on); border-color: var(--status-on); }
+.ios-switch input:checked + .ios-slider::before { transform: translate(20px, -50%); }
+.ios-switch input:disabled + .ios-slider { opacity: 0.45; cursor: not-allowed; }
+
+.timeline-wrap { margin: 8px 0 10px; }
+.timeline-track {
+  position: relative;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.timeline-segment { position: absolute; top: 0; bottom: 0; background: var(--status-on); opacity: 0.85; transition: all 0.25s ease; }
+.timeline-segment.disabled { background: var(--text-muted); opacity: 0.25; }
+.timeline-labels { display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--text-muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+.preset-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.preset-chip {
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  padding: 4px 9px;
+  border-radius: 99px;
+  font-size: 0.71rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.preset-chip:hover:not(:disabled) { border-color: var(--accent-primary); color: var(--text-primary); background: var(--accent-soft); }
+.preset-chip.selected { background: var(--accent-soft); border-color: var(--accent-primary); color: var(--accent-primary); }
+.preset-chip:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.time-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.time-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.time-card-top { display: flex; justify-content: space-between; align-items: center; }
+.time-card-top span { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+
+.step-group { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.step-btn {
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  border-radius: 6px;
+  padding: 3px 0;
+  font-size: 0.69rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.step-btn:hover:not(:disabled) { border-color: var(--accent-primary); color: var(--text-primary); }
+.step-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+input[type="time"],
+input[type="number"],
+input[type="text"],
+input[type="password"],
+select {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  outline: none;
+  width: 100%;
+  min-width: 0;
+  transition: border-color 0.15s ease;
+}
+.time-card input[type="time"] { background: var(--bg-subtle); padding: 5px 6px; font-size: 0.88rem; text-align: center; }
+input:focus, select:focus { border-color: var(--accent-primary); }
+input:disabled, select:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.days-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.days-label { font-size: 0.71rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+.days-quick { display: flex; gap: 6px; }
+.days-quick button { border: none; background: transparent; color: var(--accent-primary); font-size: 0.7rem; font-weight: 700; cursor: pointer; padding: 0; }
+.days-quick button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.day-chip {
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border-radius: 8px;
+  padding: 6px 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+.day-chip.active { background: var(--accent-primary); border-color: var(--accent-primary); color: #FFFFFF; }
+[data-theme="dark"] .day-chip.active { color: #0B0B0D; }
+.day-chip:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.timer-pane { display: none; }
+.timer-pane.active { display: block; }
+.sch-pane { display: none; }
+.sch-pane.active { display: block; }
+
+.timer-status-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.timer-status-card.running { border-color: var(--status-on); background: var(--status-on-bg); }
+.timer-countdown { font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.timer-desc { font-size: 0.72rem; color: var(--text-secondary); }
+
+.timer-quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+.timer-custom-row { display: grid; grid-template-columns: 68px minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+
+.dev-toolbar {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.dev-channel-list { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 18px; }
+
+.dev-ch-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.dev-ch-card.has-conflict { border-color: var(--warn-text); }
+
+.dev-ch-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dev-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.dev-field { display: flex; flex-direction: column; gap: 4px; }
+.dev-field label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+
+.dev-features-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.dev-features-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+
+.dev-feat-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.dev-check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.dev-inch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+
+.gpio-guide {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+}
+
+.mqtt-console {
+  background: #0B0B0D;
+  color: #D1CFC7;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  max-height: 220px;
+  overflow-y: auto;
+  line-height: 1.45;
+}
+.mqtt-console-line { border-bottom: 1px solid #1E1E24; padding: 3px 0; word-break: break-all; }
+
+.wifi-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.wifi-status-pill.ok { background: var(--status-on-bg); color: var(--status-on); }
+.wifi-status-pill.off { background: var(--warn-bg); color: var(--warn-text); }
+
+.wifi-info-note {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.table-wrap { overflow-x: auto; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-sm); }
+table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 680px; }
+th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+th { background: var(--bg-subtle); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); font-weight: 700; }
+tr:last-child td { border-bottom: none; }
+
+.log-list { display: flex; flex-direction: column; max-height: 460px; overflow-y: auto; }
+.log-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 0.83rem; }
+.log-row:last-child { border-bottom: none; }
+.log-msg { font-weight: 500; color: var(--text-primary); }
+.log-time { font-size: 0.74rem; color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.settings-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.form-group label { font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
+.form-group input { padding: 9px 12px; font-weight: 500; }
+.name-edit-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 2000;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 18px; padding: 22px; max-width: 380px; width: 100%; box-shadow: var(--shadow-md); }
+.modal-box h3 { font-size: 1.05rem; margin-bottom: 8px; }
+.modal-box p { font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 18px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+.toast {
+  position: fixed;
+  bottom: 78px;
+  left: 50%;
+  transform: translateX(-50%) translateY(40px);
+  background: var(--text-primary);
+  color: var(--bg-surface);
+  padding: 11px 18px;
+  border-radius: 99px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.25s ease;
+  z-index: 2100;
+  max-width: 90vw;
+  text-align: center;
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+@media (min-width: 640px) {
+  .clock-pill { display: inline-flex; }
+  .nav-btn-label { display: inline; }
+  .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+  .relay-grid { grid-template-columns: repeat(2, 1fr); }
+  .name-edit-grid { grid-template-columns: repeat(2, 1fr); }
+  .dev-form-grid { grid-template-columns: repeat(3, 1fr); }
+  .dev-feat-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 960px) {
+  body { padding-bottom: 24px; }
+  .sidebar { display: block; }
+  .bottom-nav { display: none; }
+  .toast { bottom: 24px; }
+  .settings-grid { grid-template-columns: repeat(2, 1fr); }
+  .dev-channel-list { grid-template-columns: repeat(2, 1fr); }
+}
+
   </style>
 </head>
 <body>
@@ -805,123 +807,262 @@
       </div>
     </div>
 
-    <div class="topbar-actions">
-      <div class="clock-pill" id="liveClock" title="Waktu Perangkat Saat Ini">--:--:--</div>
+<div class="topbar-actions">
+  <div class="clock-pill" id="liveClock" title="Waktu Perangkat Saat Ini">--:--:--</div>
 
-      <button id="themeToggleBtn" class="nav-btn" onclick="toggleTheme()" title="Ganti Tema Terang / Gelap">
-        <span id="themeIcon">🌙</span>
-        <span id="themeLabel" class="nav-btn-label">Gelap</span>
-      </button>
+  <button id="themeToggleBtn" class="nav-btn" onclick="toggleTheme()" title="Ganti Tema Terang / Gelap">
+    <span id="themeIcon">🌙</span>
+    <span id="themeLabel" class="nav-btn-label">Gelap</span>
+  </button>
 
-      <button id="lockBtn" class="nav-btn" onclick="toggleSafeMode()" title="Kunci tombol agar aman dari sentuhan tidak sengaja">
-        <span id="lockIcon">🔓</span>
-        <span id="lockLabel" class="nav-btn-label">Mode Bebas</span>
-      </button>
-    </div>
+  <button id="lockBtn" class="nav-btn" onclick="toggleSafeMode()" title="Kunci tombol agar aman dari sentuhan tidak sengaja">
+    <span id="lockIcon">🔓</span>
+    <span id="lockLabel" class="nav-btn-label">Mode Bebas</span>
+  </button>
+</div>
+
   </header>
 
   <div class="app-shell">
 
-    <aside class="sidebar">
-      <div class="sidebar-sticky">
-        <div class="sidebar-label">Navigasi Utama</div>
-        <button class="menu-item active" data-tab="panel" onclick="switchTab('panel')">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-          Panel Kontrol
-        </button>
-        <button class="menu-item" data-tab="jadwal" onclick="switchTab('jadwal')">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          Matriks Jadwal
-        </button>
-        <button class="menu-item" data-tab="log" onclick="switchTab('log')">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          Log Aktivitas
-        </button>
-        <button class="menu-item" data-tab="pengaturan" onclick="switchTab('pengaturan')">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
-          WiFi &amp; Setelan
-        </button>
+<aside class="sidebar">
+  <div class="sidebar-sticky">
+    <div class="sidebar-label">Navigasi Utama</div>
+    <button class="menu-item active" data-tab="panel" onclick="switchTab('panel')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      Panel Kontrol
+    </button>
+    <button class="menu-item" data-tab="jadwal" onclick="switchTab('jadwal')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Matriks Jadwal
+    </button>
+    <button class="menu-item" data-tab="log" onclick="switchTab('log')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Log Aktivitas
+    </button>
+    <button class="menu-item" data-tab="pengaturan" onclick="switchTab('pengaturan')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+      WiFi &amp; Setelan
+    </button>
 
-        <div class="sidebar-label" style="margin-top: 8px;">Lanjutan</div>
-        <button class="menu-item" data-tab="developer" onclick="switchTab('developer')">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-          Developer
-        </button>
+    <div class="sidebar-label" style="margin-top: 8px;">Lanjutan</div>
+    <button class="menu-item" data-tab="developer" onclick="switchTab('developer')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      Developer
+    </button>
 
-        <div class="sidebar-footer">
-          <div>Topik Aktif:</div>
-          <strong id="sidebarTopic" style="word-break: break-all;">-</strong>
+    <div class="sidebar-footer">
+      <div>Topik Aktif:</div>
+      <strong id="sidebarTopic" style="word-break: break-all;">-</strong>
+    </div>
+  </div>
+</aside>
+
+<main class="main-content">
+
+  <div id="lockBanner" class="alert-banner">
+    <span>🔒 <strong>Mode Aman Keluarga Aktif</strong> — Seluruh tombol sakelar &amp; jadwal dikunci sementara.</span>
+    <button class="btn btn-outline" style="padding: 5px 10px; font-size: 0.76rem;" onclick="toggleSafeMode()">Buka Kunci</button>
+  </div>
+
+  <div id="espOfflineBanner" class="alert-banner">
+    <div>
+      <strong>⚠️ ESP32 Tidak Terhubung ke WiFi / MQTT</strong><br>
+      <span style="font-size: 0.78rem;">Perintah relay tidak akan berjalan sampai ESP32 online dengan <code>BASE_TOPIC</code> yang sama.</span>
+    </div>
+    <button class="btn btn-primary" style="padding: 7px 12px; font-size: 0.78rem;" onclick="switchTab('pengaturan')">Cek Setelan &amp; Topik</button>
+  </div>
+
+  <!-- TAB 1: PANEL KONTROL -->
+  <section id="tab-panel" class="tab-panel active">
+    <div class="section-header">
+      <div class="section-title">
+        <h1>Panel Kontrol Relay</h1>
+        <p>Atur sakelar, jadwal mingguan, timer mundur, dan fitur tiap saluran secara langsung.</p>
+      </div>
+      <div class="bulk-actions">
+        <button id="btnAllOn" class="btn btn-success" onclick="confirmBulkAction(true)">Nyalakan Semua</button>
+        <button id="btnAllOff" class="btn btn-danger-soft" onclick="confirmBulkAction(false)">Matikan Semua</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Perangkat Aktif</div>
+        <div class="kpi-value" id="kpiActive">0 / 4</div>
+        <div class="kpi-note">Saluran menyala saat ini</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Jadwal Berjalan</div>
+        <div class="kpi-value" id="kpiSchedules">0 / 4</div>
+        <div class="kpi-note">Otomatisasi terjadwal</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Status WiFi ESP32</div>
+        <div class="kpi-value" id="kpiEspWifi">Menunggu...</div>
+        <div class="kpi-note" id="kpiEspWifiNote">Mengecek perangkat ESP32</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Jam ESP32 &amp; Akses</div>
+        <div class="kpi-value" id="kpiSecurity">Terbuka</div>
+        <div class="kpi-note" id="kpiLastSync">Jam ESP32: --:--:--</div>
+      </div>
+    </div>
+
+    <div id="relayGrid" class="relay-grid"></div>
+  </section>
+
+  <!-- TAB 2: MATRIKS JADWAL -->
+  <section id="tab-jadwal" class="tab-panel">
+    <div class="section-header">
+      <div class="section-title">
+        <h1>Matriks Jadwal Otomatis</h1>
+        <p>Perubahan langsung tersimpan otomatis. Salin atau terapkan preset ke seluruh saluran berjadwal.</p>
+      </div>
+      <div class="bulk-actions">
+        <button class="btn btn-success bulk-guard" onclick="toggleAllSchedules(true)">Aktifkan Semua</button>
+        <button class="btn btn-danger-soft bulk-guard" onclick="toggleAllSchedules(false)">Matikan Semua</button>
+        <button class="btn btn-outline bulk-guard" onclick="copyScheduleFrom(1)">Salin dari Saluran 1</button>
+        <button class="btn btn-outline bulk-guard" onclick="applyPresetAll('18:00', '06:00')">Preset Malam</button>
+        <button class="btn btn-outline bulk-guard" onclick="applyPresetAll('06:00', '18:00')">Preset Siang</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Saluran</th>
+            <th>Otomatis</th>
+            <th>Jam Nyala</th>
+            <th>Jam Mati</th>
+            <th>Hari Aktif</th>
+            <th>Ringkasan &amp; Status</th>
+          </tr>
+        </thead>
+        <tbody id="scheduleTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 3: LOG AKTIVITAS -->
+  <section id="tab-log" class="tab-panel">
+    <div class="section-header">
+      <div class="section-title">
+        <h1>Log Aktivitas &amp; Audit</h1>
+        <p>Riwayat perubahan status relay, tombol fisik ESP32, jadwal, dan konfigurasi developer.</p>
+      </div>
+      <div class="bulk-actions">
+        <select id="logFilter" style="width: auto;" onchange="renderLogs()">
+          <option value="ALL">Semua Aktivitas</option>
+          <option value="SYS">Sistem, WiFi &amp; Developer</option>
+        </select>
+        <button class="btn btn-outline" onclick="exportLogsCSV()">Ekspor CSV</button>
+        <button class="btn btn-danger-soft" onclick="clearLogs()">Bersihkan</button>
+      </div>
+    </div>
+
+    <div class="card" style="padding: 0; overflow: hidden;">
+      <div id="logContainer" class="log-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: STATUS WIFI & SETELAN -->
+  <section id="tab-pengaturan" class="tab-panel">
+    <div class="section-header">
+      <div class="section-title">
+        <h1>Status WiFi, Setelan &amp; Diagnostik</h1>
+        <p>Pantau koneksi WiFi ESP32, ubah nama saluran, konfigurasi MQTT, dan uji koneksi.</p>
+      </div>
+    </div>
+
+    <div class="settings-grid">
+      <div class="card" id="wifiManagerCard" style="grid-column: 1 / -1;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+          <div>
+            <h3>Status Koneksi ESP32</h3>
+            <p style="font-size: 0.8rem; color: var(--text-secondary);">Telemetri WiFi langsung dari perangkat ESP32 (mode Station murni).</p>
+          </div>
+          <span id="wifiBadgeStatus" class="wifi-status-pill off">○ Mengecek Status WiFi...</span>
+        </div>
+
+        <div class="kpi-grid" style="margin-bottom: 14px;">
+          <div class="kpi-card" style="background: var(--bg-subtle);">
+            <div class="kpi-label">SSID Terhubung</div>
+            <div style="font-size: 0.92rem; font-weight: 700;" id="wmSsid">-</div>
+          </div>
+          <div class="kpi-card" style="background: var(--bg-subtle);">
+            <div class="kpi-label">IP Lokal ESP32</div>
+            <div style="font-size: 0.92rem; font-weight: 700;" id="wmIp">-</div>
+          </div>
+          <div class="kpi-card" style="background: var(--bg-subtle);">
+            <div class="kpi-label">Kekuatan Sinyal</div>
+            <div style="font-size: 0.92rem; font-weight: 700;" id="wmRssi">-</div>
+          </div>
+          <div class="kpi-card" style="background: var(--bg-subtle);">
+            <div class="kpi-label">Mode Jaringan</div>
+            <div style="font-size: 0.85rem; font-weight: 700;" id="wmAp">Station (STA)</div>
+          </div>
+        </div>
+
+        <div class="wifi-info-note">
+          <strong>Info WiFi Firmware:</strong> Kredensial WiFi utama &amp; cadangan diatur melalui array <code>WIFI_LIST</code> di dalam kode ESP32 agar koneksi ke broker MQTT dan port OTA tetap stabil.
         </div>
       </div>
-    </aside>
 
-    <main class="main-content">
-
-      <div id="lockBanner" class="alert-banner">
-        <span>🔒 <strong>Mode Aman Keluarga Aktif</strong> — Seluruh tombol sakelar &amp; jadwal dikunci sementara.</span>
-        <button class="btn btn-outline" style="padding: 5px 10px; font-size: 0.76rem;" onclick="toggleSafeMode()">Buka Kunci</button>
+      <div class="card">
+        <h3 style="margin-bottom: 6px;">Label Saluran (Sinkron Semua Perangkat)</h3>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 14px;">
+          Ubah nama relay agar mudah dikenali anggota keluarga.
+        </p>
+        <div class="name-edit-grid" id="nameEditGrid"></div>
+        <button class="btn btn-primary" onclick="saveChannelNames()">Simpan &amp; Sinkronkan Nama</button>
       </div>
 
-      <div id="espOfflineBanner" class="alert-banner">
-        <div>
-          <strong>⚠️ ESP32 Tidak Terhubung ke WiFi / MQTT</strong><br>
-          <span style="font-size: 0.78rem;">Perintah relay tidak akan berjalan sampai ESP32 online dengan <code>BASE_TOPIC</code> yang sama.</span>
+      <div class="card">
+        <h3 style="margin-bottom: 6px;">Koneksi Broker MQTT</h3>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 14px;">
+          Pastikan <strong>Topik Dasar</strong> sama persis dengan variabel <code>BASE_TOPIC</code> pada kode ESP32 Anda.
+        </p>
+        <div class="form-group">
+          <label for="cfgTopic">Topik Dasar (BASE_TOPIC)</label>
+          <input type="text" id="cfgTopic" placeholder="ESP32_RELAY_2026">
         </div>
-        <button class="btn btn-primary" style="padding: 7px 12px; font-size: 0.78rem;" onclick="switchTab('pengaturan')">Cek Setelan &amp; Topik</button>
+        <div class="form-group">
+          <label for="cfgBroker">Alamat WebSocket Broker (WSS)</label>
+          <input type="text" id="cfgBroker" placeholder="wss://broker.emqx.io:8084/mqtt">
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-primary" onclick="saveMqttConfig()">Terapkan &amp; Hubungkan Ulang</button>
+          <button class="btn btn-outline" onclick="resetMqttConfig()">Reset Default</button>
+        </div>
       </div>
 
-      <!-- TAB 1: PANEL KONTROL -->
-      <section id="tab-panel" class="tab-panel active">
-        <div class="section-header">
-          <div class="section-title">
-            <h1>Panel Kontrol Relay</h1>
-            <p>Atur sakelar, jadwal mingguan, timer mundur, dan fitur tiap saluran secara langsung.</p>
+      <div class="card" style="grid-column: 1 / -1;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+          <div>
+            <h3>Diagnostik Perangkat &amp; Pemetaan Pin Aktif</h3>
+            <p style="font-size: 0.8rem; color: var(--text-secondary);">Referensi pin GPIO aktif sesuai pengaturan Menu Developer.</p>
           </div>
-          <div class="bulk-actions">
-            <button id="btnAllOn" class="btn btn-success" onclick="confirmBulkAction(true)">Nyalakan Semua</button>
-            <button id="btnAllOff" class="btn btn-danger-soft" onclick="confirmBulkAction(false)">Matikan Semua</button>
-          </div>
+          <button class="btn btn-outline" onclick="runPingTest()">Uji Latensi Broker</button>
         </div>
 
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-label">Perangkat Aktif</div>
-            <div class="kpi-value" id="kpiActive">0 / 4</div>
-            <div class="kpi-note">Saluran menyala saat ini</div>
+        <div class="kpi-grid" style="margin-bottom: 16px;">
+          <div class="kpi-card" style="background: var(--bg-subtle);">
+            <div class="kpi-label">Client ID Browser</div>
+            <div style="font-size: 0.85rem; font-weight: 700; word-break: break-all;" id="diagClientId">-</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Jadwal Berjalan</div>
-            <div class="kpi-value" id="kpiSchedules">0 / 4</div>
-            <div class="kpi-note">Otomatisasi terjadwal</div>
+          <div class="kpi-card" style="background: var(--bg-subtle);">
+            <div class="kpi-label">Latensi Broker (Ping)</div>
+            <div style="font-size: 0.95rem; font-weight: 700;" id="diagLatency">Belum diuji</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Status WiFi ESP32</div>
-            <div class="kpi-value" id="kpiEspWifi">Menunggu...</div>
-            <div class="kpi-note" id="kpiEspWifiNote">Mengecek perangkat ESP32</div>
+          <div class="kpi-card" style="background: var(--bg-subtle);">
+            <div class="kpi-label">Tema Aktif</div>
+            <div style="font-size: 0.95rem; font-weight: 700;" id="diagTheme">Khaki Terang</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Jam ESP32 &amp; Akses</div>
-            <div class="kpi-value" id="kpiSecurity">Terbuka</div>
-            <div class="kpi-note" id="kpiLastSync">Jam ESP32: --:--:--</div>
-          </div>
-        </div>
-
-        <div id="relayGrid" class="relay-grid"></div>
-      </section>
-
-      <!-- TAB 2: MATRIKS JADWAL -->
-      <section id="tab-jadwal" class="tab-panel">
-        <div class="section-header">
-          <div class="section-title">
-            <h1>Matriks Jadwal Otomatis</h1>
-            <p>Perubahan langsung tersimpan otomatis. Salin atau terapkan preset ke seluruh saluran berjadwal.</p>
-          </div>
-          <div class="bulk-actions">
-            <button class="btn btn-success bulk-guard" onclick="toggleAllSchedules(true)">Aktifkan Semua</button>
-            <button class="btn btn-danger-soft bulk-guard" onclick="toggleAllSchedules(false)">Matikan Semua</button>
-            <button class="btn btn-outline bulk-guard" onclick="copyScheduleFrom(1)">Salin dari Saluran 1</button>
-            <button class="btn btn-outline bulk-guard" onclick="applyPresetAll('18:00', '06:00')">Preset Malam</button>
-            <button class="btn btn-outline bulk-guard" onclick="applyPresetAll('06:00', '18:00')">Preset Siang</button>
+          <div class="kpi-card" style="background: var(--bg-subtle);">
+            <div class="kpi-label">Status NTP ESP32</div>
+            <div style="font-size: 0.85rem; font-weight: 700;" id="diagEspNtp">Menunggu</div>
           </div>
         </div>
 
@@ -930,210 +1071,73 @@
             <thead>
               <tr>
                 <th>Saluran</th>
-                <th>Otomatis</th>
-                <th>Jam Nyala</th>
-                <th>Jam Mati</th>
-                <th>Hari Aktif</th>
-                <th>Ringkasan &amp; Status</th>
+                <th>Nama Terpasang</th>
+                <th>Pin Relay ESP32</th>
+                <th>Pin Tombol Fisik</th>
+                <th>Topik Perintah MQTT</th>
               </tr>
             </thead>
-            <tbody id="scheduleTableBody"></tbody>
+            <tbody id="pinoutTableBody"></tbody>
           </table>
         </div>
-      </section>
+      </div>
+    </div>
+  </section>
 
-      <!-- TAB 3: LOG AKTIVITAS -->
-      <section id="tab-log" class="tab-panel">
-        <div class="section-header">
-          <div class="section-title">
-            <h1>Log Aktivitas &amp; Audit</h1>
-            <p>Riwayat perubahan status relay, tombol fisik ESP32, jadwal, dan konfigurasi developer.</p>
-          </div>
-          <div class="bulk-actions">
-            <select id="logFilter" style="width: auto;" onchange="renderLogs()">
-              <option value="ALL">Semua Aktivitas</option>
-              <option value="SYS">Sistem, WiFi &amp; Developer</option>
-            </select>
-            <button class="btn btn-outline" onclick="exportLogsCSV()">Ekspor CSV</button>
-            <button class="btn btn-danger-soft" onclick="clearLogs()">Bersihkan</button>
-          </div>
+  <!-- TAB 5: MENU DEVELOPER -->
+  <section id="tab-developer" class="tab-panel">
+    <div class="section-header">
+      <div class="section-title">
+        <h1>Menu Developer — Relay &amp; Fitur</h1>
+        <p>Tambah/hapus saluran relay (maks. 12), atur pin GPIO, logika trigger, dan aktifkan fitur tiap relay.</p>
+      </div>
+      <div class="bulk-actions">
+        <button class="btn btn-outline" onclick="resetDevDraftToDefault()">Reset 4 Channel Default</button>
+        <button class="btn btn-primary" onclick="addDeveloperRelay()">+ Tambah Relay</button>
+      </div>
+    </div>
+
+    <div class="gpio-guide">
+      <strong>Panduan Pin Aman ESP32:</strong>
+      Output Relay aman memakai GPIO <code>18, 19, 21, 22, 23, 25, 26, 32, 33, 4, 5, 16, 17</code>.
+      Hindari GPIO <code>6–11</code> (memori Flash internal), <code>0, 1, 3</code> (Boot/UART), dan <code>12</code> (strapping tegangan flash).
+    </div>
+
+    <div class="dev-toolbar">
+      <div>
+        <strong style="font-size: 0.92rem;">Total Saluran Dikonfigurasi: <span id="devChannelCountLabel">4</span> / 12</strong>
+        <div style="font-size: 0.78rem; color: var(--text-secondary);" id="devSyncStatusText">
+          Siap diterapkan ke ESP32. Perubahan baru berlaku setelah tombol simpan diklik.
         </div>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn btn-outline" onclick="exportDevConfigJson()">Ekspor JSON</button>
+        <button class="btn btn-success" id="btnSaveDevConfig" onclick="saveDeveloperConfigToEsp()">💾 Terapkan &amp; Simpan ke ESP32</button>
+      </div>
+    </div>
 
-        <div class="card" style="padding: 0; overflow: hidden;">
-          <div id="logContainer" class="log-list"></div>
+    <div id="devConflictAlert" class="alert-banner" style="margin-bottom: 14px;">
+      <span>⚠️ <strong>Terdeteksi Bentrok Pin GPIO!</strong> Pastikan tidak ada dua saluran atau fungsi yang memakai nomor GPIO yang sama.</span>
+    </div>
+
+    <div id="devChannelList" class="dev-channel-list"></div>
+
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
+        <div>
+          <h3>Monitor Paket MQTT Live (Developer Console)</h3>
+          <p style="font-size: 0.78rem; color: var(--text-secondary);">Memantau 25 pesan MQTT terakhir yang masuk dari ESP32 &amp; Broker.</p>
         </div>
-      </section>
+        <button class="btn btn-outline" style="padding: 5px 10px; font-size: 0.75rem;" onclick="clearMqttConsole()">Bersihkan Konsol</button>
+      </div>
+      <div id="mqttConsole" class="mqtt-console">
+        <div class="mqtt-console-line" style="color: #7D7B74;">Menunggu pesan MQTT masuk...</div>
+      </div>
+    </div>
+  </section>
 
-      <!-- TAB 4: STATUS WIFI & SETELAN -->
-      <section id="tab-pengaturan" class="tab-panel">
-        <div class="section-header">
-          <div class="section-title">
-            <h1>Status WiFi, Setelan &amp; Diagnostik</h1>
-            <p>Pantau koneksi WiFi ESP32, ubah nama saluran, konfigurasi MQTT, dan uji koneksi.</p>
-          </div>
-        </div>
+</main>
 
-        <div class="settings-grid">
-          <div class="card" id="wifiManagerCard" style="grid-column: 1 / -1;">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
-              <div>
-                <h3>Status Koneksi ESP32</h3>
-                <p style="font-size: 0.8rem; color: var(--text-secondary);">Telemetri WiFi langsung dari perangkat ESP32 (mode Station murni).</p>
-              </div>
-              <span id="wifiBadgeStatus" class="wifi-status-pill off">○ Mengecek Status WiFi...</span>
-            </div>
-
-            <div class="kpi-grid" style="margin-bottom: 14px;">
-              <div class="kpi-card" style="background: var(--bg-subtle);">
-                <div class="kpi-label">SSID Terhubung</div>
-                <div style="font-size: 0.92rem; font-weight: 700;" id="wmSsid">-</div>
-              </div>
-              <div class="kpi-card" style="background: var(--bg-subtle);">
-                <div class="kpi-label">IP Lokal ESP32</div>
-                <div style="font-size: 0.92rem; font-weight: 700;" id="wmIp">-</div>
-              </div>
-              <div class="kpi-card" style="background: var(--bg-subtle);">
-                <div class="kpi-label">Kekuatan Sinyal</div>
-                <div style="font-size: 0.92rem; font-weight: 700;" id="wmRssi">-</div>
-              </div>
-              <div class="kpi-card" style="background: var(--bg-subtle);">
-                <div class="kpi-label">Mode Jaringan</div>
-                <div style="font-size: 0.85rem; font-weight: 700;" id="wmAp">Station (STA)</div>
-              </div>
-            </div>
-
-            <div class="wifi-info-note">
-              <strong>Info WiFi Firmware:</strong> Kredensial WiFi utama &amp; cadangan diatur melalui array <code>WIFI_LIST</code> di dalam kode ESP32 agar koneksi ke broker MQTT dan port OTA tetap stabil.
-            </div>
-          </div>
-
-          <div class="card">
-            <h3 style="margin-bottom: 6px;">Label Saluran (Sinkron Semua Perangkat)</h3>
-            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 14px;">
-              Ubah nama relay agar mudah dikenali anggota keluarga.
-            </p>
-            <div class="name-edit-grid" id="nameEditGrid"></div>
-            <button class="btn btn-primary" onclick="saveChannelNames()">Simpan &amp; Sinkronkan Nama</button>
-          </div>
-
-          <div class="card">
-            <h3 style="margin-bottom: 6px;">Koneksi Broker MQTT</h3>
-            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 14px;">
-              Pastikan <strong>Topik Dasar</strong> sama persis dengan variabel <code>BASE_TOPIC</code> pada kode ESP32 Anda.
-            </p>
-            <div class="form-group">
-              <label for="cfgTopic">Topik Dasar (BASE_TOPIC)</label>
-              <input type="text" id="cfgTopic" placeholder="ESP32_RELAY_2026">
-            </div>
-            <div class="form-group">
-              <label for="cfgBroker">Alamat WebSocket Broker (WSS)</label>
-              <input type="text" id="cfgBroker" placeholder="wss://broker.emqx.io:8084/mqtt">
-            </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button class="btn btn-primary" onclick="saveMqttConfig()">Terapkan &amp; Hubungkan Ulang</button>
-              <button class="btn btn-outline" onclick="resetMqttConfig()">Reset Default</button>
-            </div>
-          </div>
-
-          <div class="card" style="grid-column: 1 / -1;">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
-              <div>
-                <h3>Diagnostik Perangkat &amp; Pemetaan Pin Aktif</h3>
-                <p style="font-size: 0.8rem; color: var(--text-secondary);">Referensi pin GPIO aktif sesuai pengaturan Menu Developer.</p>
-              </div>
-              <button class="btn btn-outline" onclick="runPingTest()">Uji Latensi Broker</button>
-            </div>
-
-            <div class="kpi-grid" style="margin-bottom: 16px;">
-              <div class="kpi-card" style="background: var(--bg-subtle);">
-                <div class="kpi-label">Client ID Browser</div>
-                <div style="font-size: 0.85rem; font-weight: 700; word-break: break-all;" id="diagClientId">-</div>
-              </div>
-              <div class="kpi-card" style="background: var(--bg-subtle);">
-                <div class="kpi-label">Latensi Broker (Ping)</div>
-                <div style="font-size: 0.95rem; font-weight: 700;" id="diagLatency">Belum diuji</div>
-              </div>
-              <div class="kpi-card" style="background: var(--bg-subtle);">
-                <div class="kpi-label">Tema Aktif</div>
-                <div style="font-size: 0.95rem; font-weight: 700;" id="diagTheme">Khaki Terang</div>
-              </div>
-              <div class="kpi-card" style="background: var(--bg-subtle);">
-                <div class="kpi-label">Status NTP ESP32</div>
-                <div style="font-size: 0.85rem; font-weight: 700;" id="diagEspNtp">Menunggu</div>
-              </div>
-            </div>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Saluran</th>
-                    <th>Nama Terpasang</th>
-                    <th>Pin Relay ESP32</th>
-                    <th>Pin Tombol Fisik</th>
-                    <th>Topik Perintah MQTT</th>
-                  </tr>
-                </thead>
-                <tbody id="pinoutTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 5: MENU DEVELOPER -->
-      <section id="tab-developer" class="tab-panel">
-        <div class="section-header">
-          <div class="section-title">
-            <h1>Menu Developer — Relay &amp; Fitur</h1>
-            <p>Tambah/hapus saluran relay (maks. 12), atur pin GPIO, logika trigger, dan aktifkan fitur tiap relay.</p>
-          </div>
-          <div class="bulk-actions">
-            <button class="btn btn-outline" onclick="resetDevDraftToDefault()">Reset 4 Channel Default</button>
-            <button class="btn btn-primary" onclick="addDeveloperRelay()">+ Tambah Relay</button>
-          </div>
-        </div>
-
-        <div class="gpio-guide">
-          <strong>Panduan Pin Aman ESP32:</strong>
-          Output Relay aman memakai GPIO <code>18, 19, 21, 22, 23, 25, 26, 32, 33, 4, 5, 16, 17</code>.
-          Hindari GPIO <code>6–11</code> (memori Flash internal), <code>0, 1, 3</code> (Boot/UART), dan <code>12</code> (strapping tegangan flash).
-        </div>
-
-        <div class="dev-toolbar">
-          <div>
-            <strong style="font-size: 0.92rem;">Total Saluran Dikonfigurasi: <span id="devChannelCountLabel">4</span> / 12</strong>
-            <div style="font-size: 0.78rem; color: var(--text-secondary);" id="devSyncStatusText">
-              Siap diterapkan ke ESP32. Perubahan baru berlaku setelah tombol simpan diklik.
-            </div>
-          </div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button class="btn btn-outline" onclick="exportDevConfigJson()">Ekspor JSON</button>
-            <button class="btn btn-success" id="btnSaveDevConfig" onclick="saveDeveloperConfigToEsp()">💾 Terapkan &amp; Simpan ke ESP32</button>
-          </div>
-        </div>
-
-        <div id="devConflictAlert" class="alert-banner" style="margin-bottom: 14px;">
-          <span>⚠️ <strong>Terdeteksi Bentrok Pin GPIO!</strong> Pastikan tidak ada dua saluran atau fungsi yang memakai nomor GPIO yang sama.</span>
-        </div>
-
-        <div id="devChannelList" class="dev-channel-list"></div>
-
-        <div class="card">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
-            <div>
-              <h3>Monitor Paket MQTT Live (Developer Console)</h3>
-              <p style="font-size: 0.78rem; color: var(--text-secondary);">Memantau 25 pesan MQTT terakhir yang masuk dari ESP32 &amp; Broker.</p>
-            </div>
-            <button class="btn btn-outline" style="padding: 5px 10px; font-size: 0.75rem;" onclick="clearMqttConsole()">Bersihkan Konsol</button>
-          </div>
-          <div id="mqttConsole" class="mqtt-console">
-            <div class="mqtt-console-line" style="color: #7D7B74;">Menunggu pesan MQTT masuk...</div>
-          </div>
-        </div>
-      </section>
-
-    </main>
   </div>
 
   <nav class="bottom-nav">
@@ -2946,5 +2950,6 @@
       connectMQTT();
     });
   </script>
+
 </body>
 </html>
