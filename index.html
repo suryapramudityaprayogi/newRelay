@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Panel Kontrol &amp; Developer ESP32</title>
-  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@4.3.7/dist/mqtt.min.js"></script>
   <script>
     if (typeof mqtt === "undefined") {
-      document.write('<script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"><\/script>');
+      document.write('<script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"><\/script>');
     }
     (function () {
       try {
@@ -1003,7 +1003,7 @@
             </div>
 
             <div class="wifi-info-note">
-              <strong>Info WiFi Firmware:</strong> Kredensial WiFi utama &amp; cadangan diatur melalui array <code>WIFI_LIST</code> di dalam kode ESP32 agar koneksi ke broker MQTT dan port OTA tetap stabil tanpa bentrok hotspot AP.
+              <strong>Info WiFi Firmware:</strong> Kredensial WiFi utama &amp; cadangan diatur melalui array <code>WIFI_LIST</code> di dalam kode ESP32 agar koneksi ke broker MQTT dan port OTA tetap stabil.
             </div>
           </div>
 
@@ -1023,11 +1023,11 @@
             </p>
             <div class="form-group">
               <label for="cfgTopic">Topik Dasar (BASE_TOPIC)</label>
-              <input type="text" id="cfgTopic" placeholder="RELAY_CONTROL">
+              <input type="text" id="cfgTopic" placeholder="ESP32_RELAY_2026">
             </div>
             <div class="form-group">
               <label for="cfgBroker">Alamat WebSocket Broker (WSS)</label>
-              <input type="text" id="cfgBroker" placeholder="wss://broker.hivemq.com:8884/mqtt">
+              <input type="text" id="cfgBroker" placeholder="wss://broker.emqx.io:8084/mqtt">
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <button class="btn btn-primary" onclick="saveMqttConfig()">Terapkan &amp; Hubungkan Ulang</button>
@@ -1175,8 +1175,8 @@
 
   <script>
     // HARUS SAMA PERSIS dengan BASE_TOPIC pada kode ESP32
-    const DEFAULT_TOPIC  = "RELAY_CONTROL";
-    const DEFAULT_BROKER = "wss://broker.hivemq.com:8884/mqtt";
+    const DEFAULT_TOPIC  = "ESP32_RELAY_2026";
+    const DEFAULT_BROKER = "wss://broker.emqx.io:8084/mqtt";
     const MAX_CHANNELS   = 12;
     const DAY_LABELS     = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
@@ -1214,16 +1214,25 @@
 
     function resolveInitialTopic() {
       let saved = safeStorageGet("esp32_topic", DEFAULT_TOPIC).replace(/^\/+|\/+$/g, "");
-      if (saved === "TOPIK_UNIK_ANDA") {
+      if (saved === "TOPIK_UNIK_ANDA" || saved === "RELAY_CONTROL") {
         saved = DEFAULT_TOPIC;
         safeStorageSet("esp32_topic", DEFAULT_TOPIC);
       }
       return saved;
     }
 
+    function resolveInitialBroker() {
+      let saved = safeStorageGet("esp32_broker", DEFAULT_BROKER);
+      if (saved === "wss://broker.hivemq.com:8884/mqtt") {
+        saved = DEFAULT_BROKER;
+        safeStorageSet("esp32_broker", DEFAULT_BROKER);
+      }
+      return saved;
+    }
+
     const state = {
       topic: resolveInitialTopic(),
-      broker: safeStorageGet("esp32_broker", DEFAULT_BROKER),
+      broker: resolveInitialBroker(),
       channels: loadSavedChannels(),
       draftChannels: [],
       relays: createEmptyArray(MAX_CHANNELS, () => false),
@@ -2617,8 +2626,9 @@
           keepalive: 30
         });
       } catch (err) {
-        logMqttConsole("SYSTEM", "Error koneksi: " + (err ? err.message : "Unknown"));
-        showToast("Alamat Broker tidak valid. Pastikan memakai awalan wss://");
+        const msg = err && err.message ? err.message : "Alamat Broker tidak valid";
+        logMqttConsole("SYSTEM", "Error koneksi: " + msg);
+        showToast("MQTT Error: " + msg);
         return;
       }
 
@@ -2637,7 +2647,7 @@
             state.espDevice.wifiConnected = false;
             updateEspWifiStatusUI();
           }
-        }, 4500);
+        }, 5000);
 
         addLog("SYS", `Terhubung ke Broker MQTT (${state.topic}).`);
       });
@@ -2659,7 +2669,9 @@
 
       mqttClient.on("error", (err) => {
         state.connected = false;
-        logMqttConsole("ERROR", err ? err.message : "Broker error");
+        const errMsg = err && err.message ? err.message : "Koneksi WebSocket ditolak / timeout";
+        logMqttConsole("ERROR", errMsg);
+        showToast("MQTT Error: " + errMsg);
         updateEspWifiStatusUI();
       });
 
