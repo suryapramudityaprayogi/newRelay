@@ -6,6 +6,9 @@
   <title>Panel Kontrol &amp; Developer ESP32</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <script>
+    if (typeof mqtt === "undefined") {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"><\/script>');
+    }
     (function () {
       try {
         var savedTheme = localStorage.getItem("esp32_theme");
@@ -584,7 +587,6 @@
     .timer-quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
     .timer-custom-row { display: grid; grid-template-columns: 68px minmax(0, 1fr) auto; gap: 6px; align-items: center; }
 
-    /* DEVELOPER MENU STYLING */
     .dev-toolbar {
       background: var(--bg-surface);
       border: 1px solid var(--border);
@@ -689,7 +691,6 @@
     }
     .mqtt-console-line { border-bottom: 1px solid #1E1E24; padding: 3px 0; word-break: break-all; }
 
-    /* WIFI MANAGER STYLING */
     .wifi-status-pill {
       display: inline-flex;
       align-items: center;
@@ -702,37 +703,14 @@
     .wifi-status-pill.ok { background: var(--status-on-bg); color: var(--status-on); }
     .wifi-status-pill.off { background: var(--warn-bg); color: var(--warn-text); }
 
-    .wifi-scan-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
-    .wifi-net-chip {
+    .wifi-info-note {
+      background: var(--bg-subtle);
       border: 1px solid var(--border);
-      background: var(--bg-subtle);
-      color: var(--text-primary);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .wifi-net-chip:hover { border-color: var(--accent-primary); background: var(--accent-soft); }
-
-    .wifi-recovery-box {
-      background: var(--bg-subtle);
-      border: 1px dashed var(--border-strong);
       border-radius: 12px;
-      padding: 14px;
-      margin-top: 14px;
-    }
-
-    .pass-wrap { position: relative; display: flex; align-items: center; }
-    .pass-toggle {
-      position: absolute;
-      right: 8px;
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      padding: 4px;
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
     }
 
     .table-wrap { overflow-x: auto; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-sm); }
@@ -889,7 +867,7 @@
           <strong>⚠️ ESP32 Tidak Terhubung ke WiFi / MQTT</strong><br>
           <span style="font-size: 0.78rem;">Perintah relay tidak akan berjalan sampai ESP32 online dengan <code>BASE_TOPIC</code> yang sama.</span>
         </div>
-        <button class="btn btn-primary" style="padding: 7px 12px; font-size: 0.78rem;" onclick="openWifiManager()">Buka WiFi Manager</button>
+        <button class="btn btn-primary" style="padding: 7px 12px; font-size: 0.78rem;" onclick="switchTab('pengaturan')">Cek Setelan &amp; Topik</button>
       </div>
 
       <!-- TAB 1: PANEL KONTROL -->
@@ -986,12 +964,12 @@
         </div>
       </section>
 
-      <!-- TAB 4: WIFI MANAGER & SETELAN -->
+      <!-- TAB 4: STATUS WIFI & SETELAN -->
       <section id="tab-pengaturan" class="tab-panel">
         <div class="section-header">
           <div class="section-title">
-            <h1>WiFi Manager, Setelan &amp; Diagnostik</h1>
-            <p>Kelola koneksi WiFi ESP32, nama saluran, konfigurasi MQTT, dan uji koneksi.</p>
+            <h1>Status WiFi, Setelan &amp; Diagnostik</h1>
+            <p>Pantau koneksi WiFi ESP32, ubah nama saluran, konfigurasi MQTT, dan uji koneksi.</p>
           </div>
         </div>
 
@@ -999,8 +977,8 @@
           <div class="card" id="wifiManagerCard" style="grid-column: 1 / -1;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
               <div>
-                <h3>WiFi Manager ESP32</h3>
-                <p style="font-size: 0.8rem; color: var(--text-secondary);">Ubah jaringan WiFi yang dipakai ESP32 baik saat sedang online maupun saat offline.</p>
+                <h3>Status Koneksi ESP32</h3>
+                <p style="font-size: 0.8rem; color: var(--text-secondary);">Telemetri WiFi langsung dari perangkat ESP32 (mode Station murni).</p>
               </div>
               <span id="wifiBadgeStatus" class="wifi-status-pill off">○ Mengecek Status WiFi...</span>
             </div>
@@ -1019,55 +997,13 @@
                 <div style="font-size: 0.92rem; font-weight: 700;" id="wmRssi">-</div>
               </div>
               <div class="kpi-card" style="background: var(--bg-subtle);">
-                <div class="kpi-label">Hotspot Setup (AP)</div>
-                <div style="font-size: 0.85rem; font-weight: 700;" id="wmAp">Standby</div>
+                <div class="kpi-label">Mode Jaringan</div>
+                <div style="font-size: 0.85rem; font-weight: 700;" id="wmAp">Station (STA)</div>
               </div>
             </div>
 
-            <div style="margin-bottom: 14px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
-                <strong style="font-size: 0.88rem;">1. Ubah WiFi Jarak Jauh (Saat ESP32 Online)</strong>
-                <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.78rem;" onclick="scanWifiMqtt()">Scan WiFi Sekitar</button>
-              </div>
-
-              <div id="wifiScanResults" class="wifi-scan-list"></div>
-
-              <div class="name-edit-grid" style="margin-bottom: 10px;">
-                <div class="form-group" style="margin-bottom: 0;">
-                  <label for="wmNewSsid">Nama WiFi (SSID) Baru</label>
-                  <input type="text" id="wmNewSsid" placeholder="Ketik atau pilih dari hasil scan">
-                </div>
-                <div class="form-group" style="margin-bottom: 0;">
-                  <label for="wmNewPass">Password WiFi</label>
-                  <div class="pass-wrap">
-                    <input type="password" id="wmNewPass" placeholder="Kosongkan jika WiFi terbuka" style="padding-right: 36px;">
-                    <button type="button" class="pass-toggle" onclick="togglePassVisibility('wmNewPass')" title="Lihat Password">👁️</button>
-                  </div>
-                </div>
-              </div>
-
-              <button type="button" class="btn btn-primary" onclick="sendWifiViaMqtt()">Simpan &amp; Pindah WiFi (via MQTT)</button>
-            </div>
-
-            <div class="wifi-recovery-box">
-              <strong style="font-size: 0.88rem; display: block; margin-bottom: 6px;">2. Ubah WiFi Saat ESP32 Tidak Terhubung WiFi (Offline Recovery)</strong>
-              <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px;">
-                Jika ESP32 gagal terhubung ke router, ESP32 otomatis memancarkan hotspot <strong><code>ESP32_Relay_Setup</code></strong>. Pilih salah satu cara di bawah:
-              </p>
-
-              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
-                <a href="http://192.168.4.1" target="_blank" rel="noopener" class="btn btn-outline">
-                  🌐 Buka Portal Hotspot ESP32 (192.168.4.1)
-                </a>
-                <button type="button" class="btn btn-primary" onclick="sendWifiViaUsb()">
-                  🔌 Kirim WiFi Lewat Kabel USB (Web Serial)
-                </button>
-              </div>
-
-              <ol style="font-size: 0.78rem; color: var(--text-secondary); padding-left: 18px; line-height: 1.6;">
-                <li><strong>Lewat HP/Laptop (Tanpa Kabel):</strong> Sambungkan WiFi HP ke hotspot <code>ESP32_Relay_Setup</code>, lalu tekan tombol <strong>Buka Portal Hotspot ESP32 (192.168.4.1)</strong> di atas untuk memasukkan WiFi baru.</li>
-                <li><strong>Lewat Kabel USB (PC Chrome/Edge):</strong> Isi kolom <em>SSID</em> &amp; <em>Password</em> di atas, colok ESP32 ke USB laptop, lalu klik <strong>Kirim WiFi Lewat Kabel USB</strong>.</li>
-              </ol>
+            <div class="wifi-info-note">
+              <strong>Info WiFi Firmware:</strong> Kredensial WiFi utama &amp; cadangan diatur melalui array <code>WIFI_LIST</code> di dalam kode ESP32 agar koneksi ke broker MQTT dan port OTA tetap stabil tanpa bentrok hotspot AP.
             </div>
           </div>
 
@@ -1087,7 +1023,7 @@
             </p>
             <div class="form-group">
               <label for="cfgTopic">Topik Dasar (BASE_TOPIC)</label>
-              <input type="text" id="cfgTopic" placeholder="Contoh: rumah_surya/esp32_01">
+              <input type="text" id="cfgTopic" placeholder="RELAY_CONTROL">
             </div>
             <div class="form-group">
               <label for="cfgBroker">Alamat WebSocket Broker (WSS)</label>
@@ -1238,7 +1174,8 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const DEFAULT_TOPIC  = "TOPIK_UNIK_ANDA";
+    // HARUS SAMA PERSIS dengan BASE_TOPIC pada kode ESP32
+    const DEFAULT_TOPIC  = "RELAY_CONTROL";
     const DEFAULT_BROKER = "wss://broker.hivemq.com:8884/mqtt";
     const MAX_CHANNELS   = 12;
     const DAY_LABELS     = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
@@ -1275,8 +1212,17 @@
       return Array.from({ length: len }, (_, idx) => factory(idx));
     }
 
+    function resolveInitialTopic() {
+      let saved = safeStorageGet("esp32_topic", DEFAULT_TOPIC).replace(/^\/+|\/+$/g, "");
+      if (saved === "TOPIK_UNIK_ANDA") {
+        saved = DEFAULT_TOPIC;
+        safeStorageSet("esp32_topic", DEFAULT_TOPIC);
+      }
+      return saved;
+    }
+
     const state = {
-      topic: safeStorageGet("esp32_topic", DEFAULT_TOPIC).replace(/^\/+|\/+$/g, ""),
+      topic: resolveInitialTopic(),
       broker: safeStorageGet("esp32_broker", DEFAULT_BROKER),
       channels: loadSavedChannels(),
       draftChannels: [],
@@ -1290,7 +1236,6 @@
       connected: false,
       espOnline: null,
       espDevice: { wifiConnected: false, ssid: "-", ip: "-", rssi: 0, apActive: false, ntpSynced: null, time: "--:--:--" },
-      scannedWifi: [],
       clientId: "web_admin_" + Math.random().toString(16).slice(2, 10),
       pingSentAt: 0
     };
@@ -1520,12 +1465,6 @@
         state.draftChannels = cloneChannels(state.channels);
         renderDeveloperTab();
       }
-    }
-
-    function openWifiManager() {
-      switchTab("pengaturan");
-      const card = document.getElementById("wifiManagerCard");
-      if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function switchCardSubtab(ch, mode) {
@@ -1875,9 +1814,6 @@
       document.getElementById("kpiSchedules").textContent = `${schCount} / ${schEnabledTotal}`;
     }
 
-    /* ==========================================================================
-       MENU DEVELOPER — TAMBAH RELAY, EDIT GPIO, & TOGGLE FITUR
-       ========================================================================== */
     function findUnusedRelayPin() {
       const used = new Set();
       state.draftChannels.forEach(c => {
@@ -2094,13 +2030,13 @@
       }
 
       if (statusEl) statusEl.textContent = "Mengirim konfigurasi ke ESP32...";
-      mqttClient.publish(`${state.topic}/meta/dev/config/set`, JSON.stringify({ channels: cleaned }), { qos: 1 });
+      mqttClient.publish(`${state.topic}/meta/dev/config/set`, JSON.stringify({ channels: cleaned }), { qos: 0 });
       addLog("SYS", `Konfigurasi Developer dikirim (${cleaned.length} saluran).`);
 
       clearTimeout(devAckTimer);
       devAckTimer = setTimeout(() => {
         if (statusEl) statusEl.textContent = "⚠ ESP32 belum membalas. Pastikan ESP32 sudah memakai firmware terbaru & online.";
-        showToast("ESP32 belum membalas konfigurasi. Pastikan firmware ESP32 sudah diperbarui!");
+        showToast("ESP32 belum membalas konfigurasi. Pastikan ESP32 online!");
       }, 4500);
     }
 
@@ -2142,9 +2078,6 @@
       renderMqttConsole();
     }
 
-    /* ==========================================================================
-       STATUS WIFI & KONEKSI ESP32
-       ========================================================================== */
     function updateEspWifiStatusUI() {
       const kpiWifi = document.getElementById("kpiEspWifi");
       const kpiWifiNote = document.getElementById("kpiEspWifiNote");
@@ -2207,7 +2140,7 @@
       if (wmSsid) wmSsid.textContent = isWifiOk ? state.espDevice.ssid : "Tidak terhubung";
       if (wmIp) wmIp.textContent = isWifiOk ? state.espDevice.ip : "-";
       if (wmRssi) wmRssi.textContent = isWifiOk ? `${state.espDevice.rssi} dBm` : "-";
-      if (wmAp) wmAp.textContent = isWifiOk ? "Mati (Normal)" : "Aktif: ESP32_Relay_Setup";
+      if (wmAp) wmAp.textContent = "Station (STA)";
 
       updateConnHeaderLabel();
     }
@@ -2231,98 +2164,6 @@
       }
     }
 
-    /* ==========================================================================
-       WIFI MANAGER (MQTT & WEB SERIAL)
-       ========================================================================== */
-    function togglePassVisibility(inputId) {
-      const el = document.getElementById(inputId);
-      if (el) el.type = (el.type === "password") ? "text" : "password";
-    }
-
-    function scanWifiMqtt() {
-      if (!ensureConnected()) return;
-      if (state.espOnline !== true) {
-        showToast("ESP32 sedang offline. Gunakan Opsi 2 (Hotspot / Kabel USB) di bawah.");
-        return;
-      }
-      document.getElementById("wifiScanResults").innerHTML = `<span style="font-size:0.78rem; color:var(--text-muted);">Memindai jaringan WiFi di sekitar ESP32...</span>`;
-      mqttClient.publish(`${state.topic}/meta/wifi/scan`, "SCAN", { qos: 1 });
-    }
-
-    function renderWifiScanList() {
-      const box = document.getElementById("wifiScanResults");
-      if (!box) return;
-      if (state.scannedWifi.length === 0) {
-        box.innerHTML = `<span style="font-size:0.78rem; color:var(--text-muted);">Tidak ada jaringan WiFi ditemukan.</span>`;
-        return;
-      }
-      box.innerHTML = state.scannedWifi.map((net, idx) => `
-        <button type="button" class="wifi-net-chip" onclick="selectScannedWifi(${idx})">
-          📶 ${escapeHTML(net.ssid)} (${net.rssi} dBm) ${net.enc ? "🔒" : ""}
-        </button>
-      `).join("");
-    }
-
-    function selectScannedWifi(idx) {
-      const net = state.scannedWifi[idx];
-      if (!net) return;
-      document.getElementById("wmNewSsid").value = net.ssid;
-      document.getElementById("wmNewPass").focus();
-      showToast(`WiFi "${net.ssid}" dipilih. Masukkan password lalu klik Simpan.`);
-    }
-
-    function sendWifiViaMqtt() {
-      if (!ensureConnected()) return;
-      if (state.espOnline !== true) {
-        showToast("ESP32 offline! Gunakan Portal Hotspot 192.168.4.1 atau Kabel USB.");
-        return;
-      }
-      const ssid = document.getElementById("wmNewSsid").value.trim();
-      const pass = document.getElementById("wmNewPass").value;
-      if (!ssid) {
-        showToast("Masukkan Nama WiFi (SSID) terlebih dahulu");
-        return;
-      }
-      mqttClient.publish(`${state.topic}/meta/wifi/set`, JSON.stringify({ ssid, pass }), { qos: 1 });
-      addLog("SYS", `Mengirim konfigurasi WiFi baru "${ssid}" ke ESP32.`);
-      showToast(`Mengirim WiFi "${ssid}"... ESP32 akan menyambung ulang.`);
-    }
-
-    async function sendWifiViaUsb() {
-      if (!("serial" in navigator)) {
-        showToast("Browser ini belum mendukung USB Web Serial. Gunakan Chrome/Edge di PC atau Portal 192.168.4.1 di HP.");
-        return;
-      }
-      const ssid = document.getElementById("wmNewSsid").value.trim();
-      const pass = document.getElementById("wmNewPass").value;
-      if (!ssid) {
-        showToast("Isi kolom Nama WiFi (SSID) Baru di atas terlebih dahulu");
-        document.getElementById("wmNewSsid").focus();
-        return;
-      }
-
-      let port = null;
-      try {
-        port = await navigator.serial.requestPort();
-        await port.open({ baudRate: 115200 });
-        const writer = port.writable.getWriter();
-        const cmd = "WIFI_SET:" + JSON.stringify({ ssid, pass }) + "\n";
-        await writer.write(new TextEncoder().encode(cmd));
-        writer.releaseLock();
-        await port.close();
-        addLog("SYS", `WiFi "${ssid}" dikirim ke ESP32 via Kabel USB.`);
-        showToast(`Berhasil! WiFi "${ssid}" dikirim ke ESP32 via USB.`);
-      } catch (err) {
-        if (err && err.name !== "NotFoundError") {
-          showToast("Gagal mengirim via USB: " + err.message);
-        }
-        try { if (port) await port.close(); } catch (e) {}
-      }
-    }
-
-    /* ==========================================================================
-       JADWAL & TIMER
-       ========================================================================== */
     function queueScheduleAutoSave(ch, immediate) {
       const idx = ch - 1;
       const sch = state.schedules[idx];
@@ -2355,7 +2196,7 @@
           days: Number(sch.days) & 127
         };
 
-        mqttClient.publish(`${state.topic}/relay${ch}/schedule/set`, JSON.stringify(payload), { qos: 1 });
+        mqttClient.publish(`${state.topic}/relay${ch}/schedule/set`, JSON.stringify(payload), { qos: 0 });
         addLog(ch, `Mengirim jadwal ${state.channels[idx].name} (${payload.enabled ? "Aktif" : "Nonaktif"}: ${payload.on}–${payload.off}, ${formatDaysLabel(payload.days)}).`);
 
         scheduleAckTimers[idx] = setTimeout(() => {
@@ -2424,7 +2265,7 @@
 
       if (durationSec > 0 && autoSwitchNow) {
         const immediateState = !targetState;
-        mqttClient.publish(`${state.topic}/relay${ch}/cmd`, immediateState ? "ON" : "OFF", { qos: 1 });
+        mqttClient.publish(`${state.topic}/relay${ch}/cmd`, immediateState ? "ON" : "OFF", { qos: 0 });
       }
 
       const payload = {
@@ -2432,7 +2273,7 @@
         targetState: Boolean(targetState),
         autoSwitchNow: Boolean(autoSwitchNow)
       };
-      mqttClient.publish(`${state.topic}/relay${ch}/timer/set`, JSON.stringify(payload), { qos: 1 });
+      mqttClient.publish(`${state.topic}/relay${ch}/timer/set`, JSON.stringify(payload), { qos: 0 });
       return true;
     }
 
@@ -2590,9 +2431,6 @@
       showToast(`Preset ${onTime}–${offTime} diterapkan ke saluran berjadwal`);
     }
 
-    /* ==========================================================================
-       LOG & PENGATURAN
-       ========================================================================== */
     function updateLogFilterOptions() {
       const sel = document.getElementById("logFilter");
       if (!sel) return;
@@ -2711,7 +2549,7 @@
       updateLogFilterOptions();
 
       if (mqttClient && state.connected) {
-        mqttClient.publish(`${state.topic}/meta/names`, JSON.stringify(newNames), { retain: true, qos: 1 });
+        mqttClient.publish(`${state.topic}/meta/names`, JSON.stringify(newNames), { retain: true, qos: 0 });
       }
       addLog("SYS", "Label saluran diperbarui & disinkronkan.");
       showToast("Nama saluran disimpan & disinkronkan");
@@ -2752,18 +2590,6 @@
       mqttClient.publish(`${state.topic}/meta/ping`, String(state.pingSentAt));
     }
 
-    /* ==========================================================================
-       KOMUNIKASI MQTT & DETEKSI STATUS ESP32
-       ========================================================================== */
-    function subscribeChannelTopics() {
-      if (!mqttClient || !state.connected) return;
-      for (let i = 1; i <= MAX_CHANNELS; i++) {
-        mqttClient.subscribe(`${state.topic}/relay${i}/status`);
-        mqttClient.subscribe(`${state.topic}/relay${i}/schedule/status`);
-        mqttClient.subscribe(`${state.topic}/relay${i}/timer/status`);
-      }
-    }
-
     function connectMQTT() {
       if (mqttClient) {
         try { mqttClient.end(true); } catch (e) {}
@@ -2776,7 +2602,8 @@
       document.getElementById("sidebarTopic").textContent = state.topic;
 
       if (typeof mqtt === "undefined") {
-        showToast("Library MQTT gagal dimuat. Muat ulang halaman.");
+        logMqttConsole("SYSTEM", "Library mqtt.min.js gagal dimuat dari CDN.");
+        showToast("Library MQTT gagal dimuat. Periksa koneksi internet lalu muat ulang.");
         return;
       }
 
@@ -2784,29 +2611,24 @@
         mqttClient = mqtt.connect(state.broker, {
           clientId: state.clientId,
           clean: true,
-          connectTimeout: 8000,
+          protocolVersion: 4,
+          connectTimeout: 10000,
           reconnectPeriod: 3000,
           keepalive: 30
         });
       } catch (err) {
+        logMqttConsole("SYSTEM", "Error koneksi: " + (err ? err.message : "Unknown"));
         showToast("Alamat Broker tidak valid. Pastikan memakai awalan wss://");
         return;
       }
 
       mqttClient.on("connect", () => {
-        const wasOffline = !state.connected;
         state.connected = true;
         state.espOnline = null;
         updateEspWifiStatusUI();
 
-        subscribeChannelTopics();
-        mqttClient.subscribe(`${state.topic}/meta/online`);
-        mqttClient.subscribe(`${state.topic}/meta/device`);
-        mqttClient.subscribe(`${state.topic}/meta/dev/config/status`);
-        mqttClient.subscribe(`${state.topic}/meta/wifi/list`);
-        mqttClient.subscribe(`${state.topic}/meta/wifi/status`);
-        mqttClient.subscribe(`${state.topic}/meta/names`);
-        mqttClient.subscribe(`${state.topic}/meta/ping`);
+        mqttClient.subscribe(`${state.topic}/#`, { qos: 0 });
+        logMqttConsole("SYSTEM", `Terhubung ke ${state.broker}, subscribe ${state.topic}/#`);
 
         clearTimeout(espWatchdogTimer);
         espWatchdogTimer = setTimeout(() => {
@@ -2815,12 +2637,17 @@
             state.espDevice.wifiConnected = false;
             updateEspWifiStatusUI();
           }
-        }, 4000);
+        }, 4500);
 
-        if (wasOffline) addLog("SYS", `Terhubung ke Broker MQTT (${state.topic}).`);
+        addLog("SYS", `Terhubung ke Broker MQTT (${state.topic}).`);
       });
 
       mqttClient.on("reconnect", () => {
+        state.connected = false;
+        updateEspWifiStatusUI();
+      });
+
+      mqttClient.on("close", () => {
         state.connected = false;
         updateEspWifiStatusUI();
       });
@@ -2830,8 +2657,9 @@
         updateEspWifiStatusUI();
       });
 
-      mqttClient.on("error", () => {
+      mqttClient.on("error", (err) => {
         state.connected = false;
+        logMqttConsole("ERROR", err ? err.message : "Broker error");
         updateEspWifiStatusUI();
       });
 
@@ -2881,6 +2709,7 @@
           try {
             const dev = JSON.parse(msg);
             if (dev && typeof dev === "object") {
+              clearTimeout(espWatchdogTimer);
               if (state.espOnline === null) state.espOnline = Boolean(dev.wifiConnected);
               state.espDevice = {
                 wifiConnected: Boolean(dev.wifiConnected),
@@ -2894,22 +2723,6 @@
               updateEspWifiStatusUI();
             }
           } catch (e) {}
-          return;
-        }
-
-        if (topic === `${state.topic}/meta/wifi/list`) {
-          try {
-            const list = JSON.parse(msg);
-            if (Array.isArray(list)) {
-              state.scannedWifi = list;
-              renderWifiScanList();
-            }
-          } catch (e) {}
-          return;
-        }
-
-        if (topic === `${state.topic}/meta/wifi/status`) {
-          showToast("ESP32 sedang mencoba berpindah ke WiFi baru...");
           return;
         }
 
@@ -3019,13 +2832,14 @@
         btn.textContent = "MENGIRIM...";
       }
 
-      mqttClient.publish(`${state.topic}/relay${ch}/cmd`, nextCmd, { qos: 1 });
+      mqttClient.publish(`${state.topic}/relay${ch}/cmd`, nextCmd, { qos: 0 });
+      logMqttConsole(`OUT → ${state.topic}/relay${ch}/cmd`, nextCmd);
 
       clearTimeout(cmdAckTimers[idx]);
       cmdAckTimers[idx] = setTimeout(() => {
         updateSingleRelayUI(idx);
         if (state.espOnline !== true) {
-          showToast("ESP32 sedang OFFLINE atau Topik Dasar tidak sama! Cek status WiFi ESP32.");
+          showToast("ESP32 sedang OFFLINE atau Topik Dasar tidak sama! Cek Serial Monitor ESP32.");
         } else {
           showToast(`Saluran ${ch} tidak merespons. Cek koneksi ESP32.`);
         }
@@ -3047,7 +2861,7 @@
       confirmBtn.onclick = function () {
         const cmd = turnOn ? "ON" : "OFF";
         for (let i = 1; i <= count; i++) {
-          mqttClient.publish(`${state.topic}/relay${i}/cmd`, cmd, { qos: 1 });
+          mqttClient.publish(`${state.topic}/relay${i}/cmd`, cmd, { qos: 0 });
         }
         addLog("SYS", `Perintah massal: ${turnOn ? "Nyalakan Semua" : "Matikan Semua"} (${count} saluran) dikirim.`);
         showToast(turnOn ? "Perintah nyalakan semua dikirim" : "Perintah matikan semua dikirim");
@@ -3089,7 +2903,7 @@
               updateSingleTimerUI(i);
 
               if (!wasEspSynced && mqttClient && state.connected) {
-                mqttClient.publish(`${state.topic}/relay${i + 1}/cmd`, targetCmd, { qos: 1 });
+                mqttClient.publish(`${state.topic}/relay${i + 1}/cmd`, targetCmd, { qos: 0 });
                 addLog(i + 1, `Timer ${state.channels[i].name} selesai -> perintah ${targetCmd === "ON" ? "MENYALA" : "MATI"} dikirim.`);
                 showToast(`Timer ${state.channels[i].name} selesai`);
               }
