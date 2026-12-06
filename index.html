@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Panel Kontrol &amp; WiFi Manager ESP32</title>
+  <title>Panel Kontrol &amp; Developer ESP32</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <script>
     (function () {
@@ -248,7 +248,7 @@
       border-top: 1px solid var(--border);
       z-index: 1000;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       padding-bottom: env(safe-area-inset-bottom);
     }
 
@@ -261,7 +261,7 @@
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -342,6 +342,7 @@
     .relay-meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
     .relay-name { font-size: 1.05rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+    .badge-row { display: flex; flex-wrap: wrap; gap: 5px; }
     .badge-pin {
       display: inline-flex;
       align-items: center;
@@ -354,6 +355,16 @@
       color: var(--text-secondary);
       border: 1px solid var(--border);
       width: fit-content;
+    }
+    .badge-feat {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-primary);
     }
 
     .status-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
@@ -573,6 +584,111 @@
     .timer-quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
     .timer-custom-row { display: grid; grid-template-columns: 68px minmax(0, 1fr) auto; gap: 6px; align-items: center; }
 
+    /* DEVELOPER MENU STYLING */
+    .dev-toolbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dev-channel-list { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 18px; }
+
+    .dev-ch-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .dev-ch-card.has-conflict { border-color: var(--warn-text); }
+
+    .dev-ch-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dev-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .dev-field { display: flex; flex-direction: column; gap: 4px; }
+    .dev-field label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+
+    .dev-features-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .dev-features-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+
+    .dev-feat-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .dev-check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .dev-inch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .gpio-guide {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .mqtt-console {
+      background: #0B0B0D;
+      color: #D1CFC7;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      max-height: 220px;
+      overflow-y: auto;
+      line-height: 1.45;
+    }
+    .mqtt-console-line { border-bottom: 1px solid #1E1E24; padding: 3px 0; word-break: break-all; }
+
     /* WIFI MANAGER STYLING */
     .wifi-status-pill {
       display: inline-flex;
@@ -681,6 +797,8 @@
       .kpi-grid { grid-template-columns: repeat(4, 1fr); }
       .relay-grid { grid-template-columns: repeat(2, 1fr); }
       .name-edit-grid { grid-template-columns: repeat(2, 1fr); }
+      .dev-form-grid { grid-template-columns: repeat(3, 1fr); }
+      .dev-feat-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
     @media (min-width: 960px) {
@@ -689,6 +807,7 @@
       .bottom-nav { display: none; }
       .toast { bottom: 24px; }
       .settings-grid { grid-template-columns: repeat(2, 1fr); }
+      .dev-channel-list { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
@@ -741,8 +860,14 @@
           Log Aktivitas
         </button>
         <button class="menu-item" data-tab="pengaturan" onclick="switchTab('pengaturan')">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
           WiFi &amp; Setelan
+        </button>
+
+        <div class="sidebar-label" style="margin-top: 8px;">Lanjutan</div>
+        <button class="menu-item" data-tab="developer" onclick="switchTab('developer')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          Developer
         </button>
 
         <div class="sidebar-footer">
@@ -759,7 +884,6 @@
         <button class="btn btn-outline" style="padding: 5px 10px; font-size: 0.76rem;" onclick="toggleSafeMode()">Buka Kunci</button>
       </div>
 
-      <!-- BANNER PERINGATAN JIKA ESP32 OFFLINE / TIDAK TERHUBUNG WIFI -->
       <div id="espOfflineBanner" class="alert-banner">
         <div>
           <strong>⚠️ ESP32 Tidak Terhubung ke WiFi / MQTT</strong><br>
@@ -773,7 +897,7 @@
         <div class="section-header">
           <div class="section-title">
             <h1>Panel Kontrol Relay</h1>
-            <p>Atur sakelar, jadwal mingguan (auto-save), dan timer mundur dalam satu tampilan.</p>
+            <p>Atur sakelar, jadwal mingguan, timer mundur, dan fitur tiap saluran secara langsung.</p>
           </div>
           <div class="bulk-actions">
             <button id="btnAllOn" class="btn btn-success" onclick="confirmBulkAction(true)">Nyalakan Semua</button>
@@ -812,7 +936,7 @@
         <div class="section-header">
           <div class="section-title">
             <h1>Matriks Jadwal Otomatis</h1>
-            <p>Perubahan langsung tersimpan otomatis. Salin atau terapkan preset ke seluruh saluran.</p>
+            <p>Perubahan langsung tersimpan otomatis. Salin atau terapkan preset ke seluruh saluran berjadwal.</p>
           </div>
           <div class="bulk-actions">
             <button class="btn btn-success bulk-guard" onclick="toggleAllSchedules(true)">Aktifkan Semua</button>
@@ -832,7 +956,7 @@
                 <th>Jam Nyala</th>
                 <th>Jam Mati</th>
                 <th>Hari Aktif</th>
-                <th>Ringkasan &amp; Hitung Mundur</th>
+                <th>Ringkasan &amp; Status</th>
               </tr>
             </thead>
             <tbody id="scheduleTableBody"></tbody>
@@ -845,16 +969,12 @@
         <div class="section-header">
           <div class="section-title">
             <h1>Log Aktivitas &amp; Audit</h1>
-            <p>Riwayat perubahan status relay, tombol fisik ESP32, jadwal, dan koneksi WiFi.</p>
+            <p>Riwayat perubahan status relay, tombol fisik ESP32, jadwal, dan konfigurasi developer.</p>
           </div>
           <div class="bulk-actions">
             <select id="logFilter" style="width: auto;" onchange="renderLogs()">
               <option value="ALL">Semua Aktivitas</option>
-              <option value="1">Saluran 1</option>
-              <option value="2">Saluran 2</option>
-              <option value="3">Saluran 3</option>
-              <option value="4">Saluran 4</option>
-              <option value="SYS">Sistem &amp; Koneksi</option>
+              <option value="SYS">Sistem, WiFi &amp; Developer</option>
             </select>
             <button class="btn btn-outline" onclick="exportLogsCSV()">Ekspor CSV</button>
             <button class="btn btn-danger-soft" onclick="clearLogs()">Bersihkan</button>
@@ -866,7 +986,7 @@
         </div>
       </section>
 
-      <!-- TAB 4: WIFI MANAGER, KONFIGURASI & DIAGNOSTIK -->
+      <!-- TAB 4: WIFI MANAGER & SETELAN -->
       <section id="tab-pengaturan" class="tab-panel">
         <div class="section-header">
           <div class="section-title">
@@ -876,8 +996,6 @@
         </div>
 
         <div class="settings-grid">
-
-          <!-- KARTU KHUSUS WIFI MANAGER -->
           <div class="card" id="wifiManagerCard" style="grid-column: 1 / -1;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
               <div>
@@ -906,7 +1024,6 @@
               </div>
             </div>
 
-            <!-- BAGIAN A: UBAH WIFI VIA MQTT (SAAT ONLINE) -->
             <div style="margin-bottom: 14px;">
               <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
                 <strong style="font-size: 0.88rem;">1. Ubah WiFi Jarak Jauh (Saat ESP32 Online)</strong>
@@ -932,7 +1049,6 @@
               <button type="button" class="btn btn-primary" onclick="sendWifiViaMqtt()">Simpan &amp; Pindah WiFi (via MQTT)</button>
             </div>
 
-            <!-- BAGIAN B: PEMULIHAN WIFI SAAT ESP32 TIDAK TERHUBUNG WIFI -->
             <div class="wifi-recovery-box">
               <strong style="font-size: 0.88rem; display: block; margin-bottom: 6px;">2. Ubah WiFi Saat ESP32 Tidak Terhubung WiFi (Offline Recovery)</strong>
               <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px;">
@@ -958,7 +1074,7 @@
           <div class="card">
             <h3 style="margin-bottom: 6px;">Label Saluran (Sinkron Semua Perangkat)</h3>
             <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 14px;">
-              Ubah nama relay agar mudah dikenali anggota keluarga. Nama otomatis tersinkronisasi ke HP lain melalui MQTT.
+              Ubah nama relay agar mudah dikenali anggota keluarga.
             </p>
             <div class="name-edit-grid" id="nameEditGrid"></div>
             <button class="btn btn-primary" onclick="saveChannelNames()">Simpan &amp; Sinkronkan Nama</button>
@@ -986,8 +1102,8 @@
           <div class="card" style="grid-column: 1 / -1;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
               <div>
-                <h3>Diagnostik Perangkat &amp; Pemetaan Pin ESP32</h3>
-                <p style="font-size: 0.8rem; color: var(--text-secondary);">Referensi teknisi dan uji latensi koneksi ke broker.</p>
+                <h3>Diagnostik Perangkat &amp; Pemetaan Pin Aktif</h3>
+                <p style="font-size: 0.8rem; color: var(--text-secondary);">Referensi pin GPIO aktif sesuai pengaturan Menu Developer.</p>
               </div>
               <button class="btn btn-outline" onclick="runPingTest()">Uji Latensi Broker</button>
             </div>
@@ -1029,25 +1145,82 @@
         </div>
       </section>
 
+      <!-- TAB 5: MENU DEVELOPER -->
+      <section id="tab-developer" class="tab-panel">
+        <div class="section-header">
+          <div class="section-title">
+            <h1>Menu Developer — Relay &amp; Fitur</h1>
+            <p>Tambah/hapus saluran relay (maks. 12), atur pin GPIO, logika trigger, dan aktifkan fitur tiap relay.</p>
+          </div>
+          <div class="bulk-actions">
+            <button class="btn btn-outline" onclick="resetDevDraftToDefault()">Reset 4 Channel Default</button>
+            <button class="btn btn-primary" onclick="addDeveloperRelay()">+ Tambah Relay</button>
+          </div>
+        </div>
+
+        <div class="gpio-guide">
+          <strong>Panduan Pin Aman ESP32:</strong>
+          Output Relay aman memakai GPIO <code>2, 4, 5, 12–19, 21–23, 25–27, 32, 33</code>.
+          Hindari GPIO <code>6–11</code> (memori Flash internal) dan <code>1, 3</code> (Serial USB).
+          GPIO <code>34, 35, 36, 39</code> hanya bisa untuk <em>Tombol Input</em> (butuh resistor pull-up eksternal) dan tidak bisa untuk Output Relay.
+        </div>
+
+        <div class="dev-toolbar">
+          <div>
+            <strong style="font-size: 0.92rem;">Total Saluran Dikonfigurasi: <span id="devChannelCountLabel">4</span> / 12</strong>
+            <div style="font-size: 0.78rem; color: var(--text-secondary);" id="devSyncStatusText">
+              Siap diterapkan ke ESP32. Perubahan baru berlaku setelah tombol simpan diklik.
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-outline" onclick="exportDevConfigJson()">Ekspor JSON</button>
+            <button class="btn btn-success" id="btnSaveDevConfig" onclick="saveDeveloperConfigToEsp()">💾 Terapkan &amp; Simpan ke ESP32</button>
+          </div>
+        </div>
+
+        <div id="devConflictAlert" class="alert-banner" style="margin-bottom: 14px;">
+          <span>⚠️ <strong>Terdeteksi Bentrok Pin GPIO!</strong> Pastikan tidak ada dua saluran atau fungsi yang memakai nomor GPIO yang sama.</span>
+        </div>
+
+        <div id="devChannelList" class="dev-channel-list"></div>
+
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
+            <div>
+              <h3>Monitor Paket MQTT Live (Developer Console)</h3>
+              <p style="font-size: 0.78rem; color: var(--text-secondary);">Memantau 25 pesan MQTT terakhir yang masuk dari ESP32 &amp; Broker.</p>
+            </div>
+            <button class="btn btn-outline" style="padding: 5px 10px; font-size: 0.75rem;" onclick="clearMqttConsole()">Bersihkan Konsol</button>
+          </div>
+          <div id="mqttConsole" class="mqtt-console">
+            <div class="mqtt-console-line" style="color: #7D7B74;">Menunggu pesan MQTT masuk...</div>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
   <nav class="bottom-nav">
     <button class="bottom-item active" data-tab="panel" onclick="switchTab('panel')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
       <span>Kontrol</span>
     </button>
     <button class="bottom-item" data-tab="jadwal" onclick="switchTab('jadwal')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       <span>Jadwal</span>
     </button>
     <button class="bottom-item" data-tab="log" onclick="switchTab('log')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
       <span>Log</span>
     </button>
     <button class="bottom-item" data-tab="pengaturan" onclick="switchTab('pengaturan')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
       <span>WiFi</span>
+    </button>
+    <button class="bottom-item" data-tab="developer" onclick="switchTab('developer')">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      <span>Developer</span>
     </button>
   </nav>
 
@@ -1067,8 +1240,20 @@
   <script>
     const DEFAULT_TOPIC  = "TOPIK_UNIK_ANDA";
     const DEFAULT_BROKER = "wss://broker.hivemq.com:8884/mqtt";
-    const CHANNEL_COUNT  = 4;
+    const MAX_CHANNELS   = 12;
     const DAY_LABELS     = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+
+    const SAFE_OUTPUT_GPIOS = [15, 2, 4, 18, 19, 21, 22, 23, 25, 26, 32, 33, 5, 16, 17, 13, 12, 14, 27];
+    const SAFE_INPUT_GPIOS  = [13, 12, 14, 27, 25, 26, 32, 33, 19, 21, 22, 23, 16, 17, 5, 34, 35, 36, 39];
+    const ICON_OPTIONS = [
+      { value: "⚡", label: "⚡ Umum" },
+      { value: "💡", label: "💡 Lampu" },
+      { value: "🌀", label: "🌀 Kipas / Exhaust" },
+      { value: "💧", label: "💧 Pompa Air" },
+      { value: "🔌", label: "🔌 Stopkontak" },
+      { value: "🚪", label: "🚪 Pagar / Pintu" },
+      { value: "❄️", label: "❄️ Pendingin / AC" }
+    ];
 
     const SCHEDULE_PRESETS = [
       { label: "🌙 Malam 18–06", on: "18:00", off: "06:00" },
@@ -1077,47 +1262,78 @@
       { label: "🕌 Subuh 04–06", on: "04:00", off: "06:00" }
     ];
 
-    const HARDWARE_PINS = [
-      { relay: "D15 (GPIO 15)", button: "D13 (GPIO 13)" },
-      { relay: "D2 (GPIO 2)",   button: "D12 (GPIO 12)" },
-      { relay: "D4 (GPIO 4)",   button: "D14 (GPIO 14)" },
-      { relay: "D18 (GPIO 18)", button: "D27 (GPIO 27)" }
-    ];
+    function getDefaultChannels() {
+      return [
+        { name: "Saluran 1", icon: "⚡", rPin: 15, bPin: 13, aLow: true, bMom: true, fSch: true, fTmr: true, rest: false, inch: 0 },
+        { name: "Saluran 2", icon: "⚡", rPin: 2,  bPin: 12, aLow: true, bMom: true, fSch: true, fTmr: true, rest: false, inch: 0 },
+        { name: "Saluran 3", icon: "⚡", rPin: 4,  bPin: 14, aLow: true, bMom: true, fSch: true, fTmr: true, rest: false, inch: 0 },
+        { name: "Saluran 4", icon: "⚡", rPin: 18, bPin: 27, aLow: true, bMom: true, fSch: true, fTmr: true, rest: false, inch: 0 }
+      ];
+    }
+
+    function createEmptyArray(len, factory) {
+      return Array.from({ length: len }, (_, idx) => factory(idx));
+    }
 
     const state = {
       topic: safeStorageGet("esp32_topic", DEFAULT_TOPIC).replace(/^\/+|\/+$/g, ""),
       broker: safeStorageGet("esp32_broker", DEFAULT_BROKER),
-      names: safeStorageJSON("esp32_names", ["Saluran 1", "Saluran 2", "Saluran 3", "Saluran 4"]),
-      relays: [false, false, false, false],
-      schedules: [
-        { enabled: false, on: "06:00", off: "18:00", days: 127 },
-        { enabled: false, on: "06:00", off: "18:00", days: 127 },
-        { enabled: false, on: "06:00", off: "18:00", days: 127 },
-        { enabled: false, on: "06:00", off: "18:00", days: 127 }
-      ],
-      timers: [
-        { active: false, remainingSec: 0, targetState: false, endAt: 0, espSynced: false },
-        { active: false, remainingSec: 0, targetState: false, endAt: 0, espSynced: false },
-        { active: false, remainingSec: 0, targetState: false, endAt: 0, espSynced: false },
-        { active: false, remainingSec: 0, targetState: false, endAt: 0, espSynced: false }
-      ],
-      cardSubtab: ["sch", "sch", "sch", "sch"],
+      channels: loadSavedChannels(),
+      draftChannels: [],
+      relays: createEmptyArray(MAX_CHANNELS, () => false),
+      schedules: createEmptyArray(MAX_CHANNELS, () => ({ enabled: false, on: "06:00", off: "18:00", days: 127 })),
+      timers: createEmptyArray(MAX_CHANNELS, () => ({ active: false, remainingSec: 0, targetState: false, endAt: 0, espSynced: false })),
+      cardSubtab: createEmptyArray(MAX_CHANNELS, () => "sch"),
       safeMode: safeStorageGet("esp32_safe_mode", "false") === "true",
       logs: safeStorageJSON("esp32_logs", []),
+      mqttConsole: [],
       connected: false,
-      espOnline: null, // null = belum tahu, true = ONLINE, false = OFFLINE
+      espOnline: null,
       espDevice: { wifiConnected: false, ssid: "-", ip: "-", rssi: 0, apActive: false, ntpSynced: null, time: "--:--:--" },
       scannedWifi: [],
       clientId: "web_admin_" + Math.random().toString(16).slice(2, 10),
       pingSentAt: 0
     };
+    state.draftChannels = cloneChannels(state.channels);
 
-    const autoSaveTimers = [null, null, null, null];
-    const scheduleAckTimers = [null, null, null, null];
-    const cmdAckTimers = [null, null, null, null];
+    const autoSaveTimers = createEmptyArray(MAX_CHANNELS, () => null);
+    const scheduleAckTimers = createEmptyArray(MAX_CHANNELS, () => null);
+    const cmdAckTimers = createEmptyArray(MAX_CHANNELS, () => null);
+    let devAckTimer = null;
     let espWatchdogTimer = null;
     let mqttClient = null;
     let toastTimer = null;
+
+    function cloneChannels(list) {
+      return list.map(c => ({ ...c }));
+    }
+
+    function sanitizeChannel(raw, idx) {
+      return {
+        name: String((raw && raw.name) || `Saluran ${idx + 1}`).slice(0, 28),
+        icon: String((raw && raw.icon) || "⚡").slice(0, 4),
+        rPin: Number.isFinite(Number(raw && raw.rPin)) ? Number(raw.rPin) : -1,
+        bPin: Number.isFinite(Number(raw && raw.bPin)) ? Number(raw.bPin) : -1,
+        aLow: raw && raw.aLow !== undefined ? Boolean(raw.aLow) : true,
+        bMom: raw && raw.bMom !== undefined ? Boolean(raw.bMom) : true,
+        fSch: raw && raw.fSch !== undefined ? Boolean(raw.fSch) : true,
+        fTmr: raw && raw.fTmr !== undefined ? Boolean(raw.fTmr) : true,
+        rest: Boolean(raw && raw.rest),
+        inch: Math.max(0, Math.min(3600, parseInt((raw && raw.inch) || 0, 10) || 0))
+      };
+    }
+
+    function loadSavedChannels() {
+      const saved = safeStorageJSON("esp32_dev_channels", null);
+      if (saved && saved.length > 0 && saved.length <= MAX_CHANNELS) {
+        return saved.map((c, i) => sanitizeChannel(c, i));
+      }
+      return getDefaultChannels();
+    }
+
+    function getChannelCount() {
+      return state.channels.length;
+    }
 
     function safeStorageGet(key, fallback) {
       try {
@@ -1145,9 +1361,9 @@
 
     function restoreTimersFromStorage() {
       const saved = safeStorageJSON("esp32_timers", null);
-      if (!saved || saved.length !== CHANNEL_COUNT) return;
+      if (!saved) return;
       const now = Date.now();
-      for (let i = 0; i < CHANNEL_COUNT; i++) {
+      for (let i = 0; i < Math.min(saved.length, MAX_CHANNELS); i++) {
         const t = saved[i];
         if (t && t.active && Number(t.endAt) > now) {
           state.timers[i] = {
@@ -1298,8 +1514,12 @@
       });
 
       if (tabId === "jadwal") renderScheduleTable();
-      if (tabId === "log") renderLogs();
+      if (tabId === "log") { updateLogFilterOptions(); renderLogs(); }
       if (tabId === "pengaturan") renderSettings();
+      if (tabId === "developer") {
+        state.draftChannels = cloneChannels(state.channels);
+        renderDeveloperTab();
+      }
     }
 
     function openWifiManager() {
@@ -1349,16 +1569,32 @@
 
     function renderRelayCards() {
       const grid = document.getElementById("relayGrid");
+      const count = getChannelCount();
       let html = "";
 
-      for (let i = 0; i < CHANNEL_COUNT; i++) {
+      for (let i = 0; i < count; i++) {
         const ch = i + 1;
+        const cfg = state.channels[i];
         const isOn = state.relays[i];
         const sch = state.schedules[i];
         const tmr = state.timers[i];
-        const name = escapeHTML(state.names[i] || `Saluran ${ch}`);
+        const name = escapeHTML(cfg.name || `Saluran ${ch}`);
+        const icon = escapeHTML(cfg.icon || "⚡");
         const summary = getScheduleSummary(sch);
-        const subMode = state.cardSubtab[i] || "sch";
+
+        const hasSch = cfg.fSch;
+        const hasTmr = cfg.fTmr;
+        let subMode = state.cardSubtab[i] || "sch";
+        if (!hasSch && hasTmr) subMode = "tmr";
+        if (hasSch && !hasTmr) subMode = "sch";
+
+        const rPinLabel = cfg.rPin >= 0 ? `GPIO ${cfg.rPin}` : "Pin Belum Diatur";
+        const bPinLabel = cfg.bPin >= 0 ? `Btn GPIO ${cfg.bPin}` : "Tanpa Tombol";
+
+        const featureBadges = [];
+        if (cfg.inch > 0) featureBadges.push(`<span class="badge-feat">⏱ Auto-OFF ${cfg.inch} dtk</span>`);
+        if (cfg.rest) featureBadges.push(`<span class="badge-feat">💾 Pulih Reboot</span>`);
+        if (!cfg.aLow) featureBadges.push(`<span class="badge-feat">Active HIGH</span>`);
 
         const presetsHtml = SCHEDULE_PRESETS.map(p => {
           const isMatch = sch.on === p.on && sch.off === p.off;
@@ -1370,12 +1606,127 @@
           return `<button type="button" class="day-chip guard-control ${active ? "active" : ""}" id="day-${ch}-${dIdx}" onclick="toggleDayBit(${ch}, ${dIdx})">${dLabel}</button>`;
         }).join("");
 
+        let automationSection = "";
+        if (hasSch || hasTmr) {
+          automationSection = `
+            <div class="schedule-box ${((hasSch && sch.enabled) || (hasTmr && tmr.active)) ? "active-sch" : ""}" id="sch-box-${ch}">
+              ${(hasSch && hasTmr) ? `
+                <div class="subtab-bar">
+                  <button type="button" id="subbtn-sch-${ch}" class="subtab-btn ${subMode === "sch" ? "active" : ""}" onclick="switchCardSubtab(${ch}, 'sch')">
+                    🕒 Jadwal Rutin
+                  </button>
+                  <button type="button" id="subbtn-tmr-${ch}" class="subtab-btn ${subMode === "tmr" ? "active" : ""}" onclick="switchCardSubtab(${ch}, 'tmr')">
+                    ⏳ Timer Cepat ${tmr.active ? "●" : ""}
+                  </button>
+                </div>
+              ` : ""}
+
+              ${hasSch ? `
+                <div id="pane-sch-${ch}" class="sch-pane ${subMode === "sch" ? "active" : ""}">
+                  <div class="schedule-head">
+                    <div class="sch-title-group">
+                      <div class="sch-title">
+                        <span>Otomatis Harian</span>
+                        <span class="sync-badge" id="sync-${ch}">✓ Aktif di ESP32</span>
+                      </div>
+                      <div class="sch-summary ${summary.active ? "active-text" : ""}" id="sch-summary-${ch}">
+                        ${escapeHTML(summary.text)}
+                      </div>
+                    </div>
+                    <label class="ios-switch" title="Aktifkan atau matikan jadwal otomatis">
+                      <input type="checkbox" class="guard-control" id="sch-en-${ch}" ${sch.enabled ? "checked" : ""} onchange="onScheduleFieldChanged(${ch}, true)">
+                      <span class="ios-slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="timeline-wrap">
+                    <div class="timeline-track" id="timeline-${ch}">${getTimelineSegmentsHTML(sch)}</div>
+                    <div class="timeline-labels">
+                      <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span>
+                    </div>
+                  </div>
+
+                  <div class="preset-row" id="preset-row-${ch}">${presetsHtml}</div>
+
+                  <div class="time-pair">
+                    <div class="time-card">
+                      <div class="time-card-top"><span>Jam Nyala</span></div>
+                      <input type="time" class="guard-control" id="sch-on-${ch}" value="${escapeHTML(sch.on)}" oninput="onScheduleFieldChanged(${ch}, false)">
+                      <div class="step-group">
+                        <button type="button" class="step-btn guard-control" onclick="shiftTime(${ch}, 'on', -30)">-30m</button>
+                        <button type="button" class="step-btn guard-control" onclick="shiftTime(${ch}, 'on', 30)">+30m</button>
+                      </div>
+                    </div>
+                    <div class="time-card">
+                      <div class="time-card-top"><span>Jam Mati</span></div>
+                      <input type="time" class="guard-control" id="sch-off-${ch}" value="${escapeHTML(sch.off)}" oninput="onScheduleFieldChanged(${ch}, false)">
+                      <div class="step-group">
+                        <button type="button" class="step-btn guard-control" onclick="shiftTime(${ch}, 'off', -30)">-30m</button>
+                        <button type="button" class="step-btn guard-control" onclick="shiftTime(${ch}, 'off', 30)">+30m</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="days-header">
+                    <span class="days-label" id="days-label-${ch}">${escapeHTML(formatDaysLabel(sch.days))}</span>
+                    <div class="days-quick">
+                      <button type="button" class="guard-control" onclick="setDaysMask(${ch}, 127)">Semua</button>
+                      <button type="button" class="guard-control" onclick="setDaysMask(${ch}, 62)">Kerja</button>
+                      <button type="button" class="guard-control" onclick="setDaysMask(${ch}, 65)">Libur</button>
+                    </div>
+                  </div>
+                  <div class="days-grid" id="days-grid-${ch}">${daysHtml}</div>
+                </div>
+              ` : ""}
+
+              ${hasTmr ? `
+                <div id="pane-tmr-${ch}" class="timer-pane ${subMode === "tmr" ? "active" : ""}">
+                  <div class="timer-status-card ${tmr.active ? "running" : ""}" id="tmr-card-${ch}">
+                    <div>
+                      <div class="timer-countdown" id="tmr-clock-${ch}">${tmr.active ? formatCountdown(tmr.remainingSec) : "Tidak Ada Timer"}</div>
+                      <div class="timer-desc" id="tmr-desc-${ch}">
+                        ${tmr.active ? ("Akan otomatis " + (tmr.targetState ? "MENYALA" : "MATI")) : "Pilih durasi di bawah untuk menyalakan lalu mati otomatis"}
+                      </div>
+                    </div>
+                    ${tmr.active ? `<button type="button" class="btn btn-danger-soft guard-control" style="padding: 6px 10px; font-size: 0.74rem;" onclick="cancelTimer(${ch})">Batal</button>` : ""}
+                  </div>
+
+                  <div class="timer-quick-grid">
+                    <button type="button" class="btn btn-outline guard-control" style="padding: 7px 4px; font-size: 0.74rem;" onclick="startQuickTimer(${ch}, 15)">15 Mnt</button>
+                    <button type="button" class="btn btn-outline guard-control" style="padding: 7px 4px; font-size: 0.74rem;" onclick="startQuickTimer(${ch}, 30)">30 Mnt</button>
+                    <button type="button" class="btn btn-outline guard-control" style="padding: 7px 4px; font-size: 0.74rem;" onclick="startQuickTimer(${ch}, 60)">1 Jam</button>
+                    <button type="button" class="btn btn-outline guard-control" style="padding: 7px 4px; font-size: 0.74rem;" onclick="startQuickTimer(${ch}, 120)">2 Jam</button>
+                  </div>
+
+                  <div class="timer-custom-row">
+                    <input type="number" class="guard-control" id="tmr-min-${ch}" min="1" max="1440" value="45" title="Durasi dalam menit">
+                    <select class="guard-control" id="tmr-act-${ch}">
+                      <option value="OFF">Nyalakan lalu Mati otomatis</option>
+                      <option value="ON">Matikan lalu Nyala otomatis</option>
+                    </select>
+                    <button type="button" class="btn btn-primary guard-control" style="padding: 7px 12px; font-size: 0.76rem;" onclick="startCustomTimer(${ch})">Mulai</button>
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        } else {
+          automationSection = `
+            <div style="font-size: 0.76rem; color: var(--text-muted); background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;">
+              Mode Kontrol Manual Langsung (Jadwal &amp; Timer dinonaktifkan di Menu Developer).
+            </div>
+          `;
+        }
+
         html += `
           <div class="card ${isOn ? "is-on" : ""}" id="card-${ch}">
             <div class="relay-top">
               <div class="relay-meta">
-                <span class="relay-name" id="name-title-${ch}">${name}</span>
-                <span class="badge-pin">Relay ${HARDWARE_PINS[i].relay} • Btn ${HARDWARE_PINS[i].button}</span>
+                <span class="relay-name" id="name-title-${ch}">${icon} ${name}</span>
+                <div class="badge-row">
+                  <span class="badge-pin">${rPinLabel} • ${bPinLabel}</span>
+                  ${featureBadges.join("")}
+                </div>
                 <span class="status-pill ${isOn ? "on" : ""}" id="pill-${ch}">
                   ${isOn ? "● Sedang Menyala" : "○ Mati (Standby)"}
                 </span>
@@ -1384,103 +1735,7 @@
                 ${isOn ? "MENYALA" : "MATI"}
               </button>
             </div>
-
-            <div class="schedule-box ${sch.enabled || tmr.active ? "active-sch" : ""}" id="sch-box-${ch}">
-              <div class="subtab-bar">
-                <button type="button" id="subbtn-sch-${ch}" class="subtab-btn ${subMode === "sch" ? "active" : ""}" onclick="switchCardSubtab(${ch}, 'sch')">
-                  🕒 Jadwal Rutin
-                </button>
-                <button type="button" id="subbtn-tmr-${ch}" class="subtab-btn ${subMode === "tmr" ? "active" : ""}" onclick="switchCardSubtab(${ch}, 'tmr')">
-                  ⏳ Timer Cepat ${tmr.active ? "●" : ""}
-                </button>
-              </div>
-
-              <div id="pane-sch-${ch}" class="sch-pane ${subMode === "sch" ? "active" : ""}">
-                <div class="schedule-head">
-                  <div class="sch-title-group">
-                    <div class="sch-title">
-                      <span>Otomatis Harian</span>
-                      <span class="sync-badge" id="sync-${ch}">✓ Aktif di ESP32</span>
-                    </div>
-                    <div class="sch-summary ${summary.active ? "active-text" : ""}" id="sch-summary-${ch}">
-                      ${escapeHTML(summary.text)}
-                    </div>
-                  </div>
-                  <label class="ios-switch" title="Aktifkan atau matikan jadwal otomatis">
-                    <input type="checkbox" class="guard-control" id="sch-en-${ch}" ${sch.enabled ? "checked" : ""} onchange="onScheduleFieldChanged(${ch}, true)">
-                    <span class="ios-slider"></span>
-                  </label>
-                </div>
-
-                <div class="timeline-wrap">
-                  <div class="timeline-track" id="timeline-${ch}">
-                    ${getTimelineSegmentsHTML(sch)}
-                  </div>
-                  <div class="timeline-labels">
-                    <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span>
-                  </div>
-                </div>
-
-                <div class="preset-row" id="preset-row-${ch}">${presetsHtml}</div>
-
-                <div class="time-pair">
-                  <div class="time-card">
-                    <div class="time-card-top"><span>Jam Nyala</span></div>
-                    <input type="time" class="guard-control" id="sch-on-${ch}" value="${escapeHTML(sch.on)}" oninput="onScheduleFieldChanged(${ch}, false)">
-                    <div class="step-group">
-                      <button type="button" class="step-btn guard-control" onclick="shiftTime(${ch}, 'on', -30)">-30m</button>
-                      <button type="button" class="step-btn guard-control" onclick="shiftTime(${ch}, 'on', 30)">+30m</button>
-                    </div>
-                  </div>
-                  <div class="time-card">
-                    <div class="time-card-top"><span>Jam Mati</span></div>
-                    <input type="time" class="guard-control" id="sch-off-${ch}" value="${escapeHTML(sch.off)}" oninput="onScheduleFieldChanged(${ch}, false)">
-                    <div class="step-group">
-                      <button type="button" class="step-btn guard-control" onclick="shiftTime(${ch}, 'off', -30)">-30m</button>
-                      <button type="button" class="step-btn guard-control" onclick="shiftTime(${ch}, 'off', 30)">+30m</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="days-header">
-                  <span class="days-label" id="days-label-${ch}">${escapeHTML(formatDaysLabel(sch.days))}</span>
-                  <div class="days-quick">
-                    <button type="button" class="guard-control" onclick="setDaysMask(${ch}, 127)">Semua</button>
-                    <button type="button" class="guard-control" onclick="setDaysMask(${ch}, 62)">Kerja</button>
-                    <button type="button" class="guard-control" onclick="setDaysMask(${ch}, 65)">Libur</button>
-                  </div>
-                </div>
-                <div class="days-grid" id="days-grid-${ch}">${daysHtml}</div>
-              </div>
-
-              <div id="pane-tmr-${ch}" class="timer-pane ${subMode === "tmr" ? "active" : ""}">
-                <div class="timer-status-card ${tmr.active ? "running" : ""}" id="tmr-card-${ch}">
-                  <div>
-                    <div class="timer-countdown" id="tmr-clock-${ch}">${tmr.active ? formatCountdown(tmr.remainingSec) : "Tidak Ada Timer"}</div>
-                    <div class="timer-desc" id="tmr-desc-${ch}">
-                      ${tmr.active ? ("Akan otomatis " + (tmr.targetState ? "MENYALA" : "MATI")) : "Pilih durasi di bawah untuk menyalakan lalu mati otomatis"}
-                    </div>
-                  </div>
-                  ${tmr.active ? `<button type="button" class="btn btn-danger-soft guard-control" style="padding: 6px 10px; font-size: 0.74rem;" onclick="cancelTimer(${ch})">Batal</button>` : ""}
-                </div>
-
-                <div class="timer-quick-grid">
-                  <button type="button" class="btn btn-outline guard-control" style="padding: 7px 4px; font-size: 0.74rem;" onclick="startQuickTimer(${ch}, 15)">15 Mnt</button>
-                  <button type="button" class="btn btn-outline guard-control" style="padding: 7px 4px; font-size: 0.74rem;" onclick="startQuickTimer(${ch}, 30)">30 Mnt</button>
-                  <button type="button" class="btn btn-outline guard-control" style="padding: 7px 4px; font-size: 0.74rem;" onclick="startQuickTimer(${ch}, 60)">1 Jam</button>
-                  <button type="button" class="btn btn-outline guard-control" style="padding: 7px 4px; font-size: 0.74rem;" onclick="startQuickTimer(${ch}, 120)">2 Jam</button>
-                </div>
-
-                <div class="timer-custom-row">
-                  <input type="number" class="guard-control" id="tmr-min-${ch}" min="1" max="1440" value="45" title="Durasi dalam menit">
-                  <select class="guard-control" id="tmr-act-${ch}">
-                    <option value="OFF">Nyalakan lalu Mati otomatis</option>
-                    <option value="ON">Matikan lalu Nyala otomatis</option>
-                  </select>
-                  <button type="button" class="btn btn-primary guard-control" style="padding: 7px 12px; font-size: 0.76rem;" onclick="startCustomTimer(${ch})">Mulai</button>
-                </div>
-              </div>
-            </div>
+            ${automationSection}
           </div>
         `;
       }
@@ -1491,6 +1746,7 @@
     }
 
     function updateSingleRelayUI(index) {
+      if (index >= getChannelCount()) return;
       const ch = index + 1;
       const isOn = state.relays[index];
       const card = document.getElementById(`card-${ch}`);
@@ -1512,7 +1768,9 @@
     }
 
     function updateSingleScheduleUI(index) {
+      if (index >= getChannelCount()) return;
       const ch = index + 1;
+      const cfg = state.channels[index];
       const sch = state.schedules[index];
       const tmr = state.timers[index];
       const boxEl = document.getElementById(`sch-box-${ch}`);
@@ -1524,7 +1782,7 @@
       const presetRow = document.getElementById(`preset-row-${ch}`);
       const daysLbl = document.getElementById(`days-label-${ch}`);
 
-      if (boxEl) boxEl.classList.toggle("active-sch", sch.enabled || tmr.active);
+      if (boxEl) boxEl.classList.toggle("active-sch", (cfg.fSch && sch.enabled) || (cfg.fTmr && tmr.active));
       if (enEl) enEl.checked = sch.enabled;
       if (onEl && document.activeElement !== onEl) onEl.value = sch.on;
       if (offEl && document.activeElement !== offEl) offEl.value = sch.off;
@@ -1557,14 +1815,16 @@
     }
 
     function updateSingleTimerUI(index) {
+      if (index >= getChannelCount()) return;
       const ch = index + 1;
+      const cfg = state.channels[index];
       const tmr = state.timers[index];
       const sch = state.schedules[index];
       const boxEl = document.getElementById(`sch-box-${ch}`);
       const subBtn = document.getElementById(`subbtn-tmr-${ch}`);
       const cardEl = document.getElementById(`tmr-card-${ch}`);
 
-      if (boxEl) boxEl.classList.toggle("active-sch", sch.enabled || tmr.active);
+      if (boxEl) boxEl.classList.toggle("active-sch", (cfg.fSch && sch.enabled) || (cfg.fTmr && tmr.active));
       if (subBtn) subBtn.innerHTML = `⏳ Timer Cepat ${tmr.active ? "●" : ""}`;
 
       if (cardEl) {
@@ -1600,10 +1860,286 @@
     }
 
     function updateKPIs() {
-      const activeCount = state.relays.filter(Boolean).length;
-      const schCount = state.schedules.filter(s => s.enabled).length;
-      document.getElementById("kpiActive").textContent = `${activeCount} / ${CHANNEL_COUNT}`;
-      document.getElementById("kpiSchedules").textContent = `${schCount} / ${CHANNEL_COUNT}`;
+      const count = getChannelCount();
+      let activeCount = 0;
+      let schCount = 0;
+      let schEnabledTotal = 0;
+      for (let i = 0; i < count; i++) {
+        if (state.relays[i]) activeCount++;
+        if (state.channels[i].fSch) {
+          schEnabledTotal++;
+          if (state.schedules[i].enabled) schCount++;
+        }
+      }
+      document.getElementById("kpiActive").textContent = `${activeCount} / ${count}`;
+      document.getElementById("kpiSchedules").textContent = `${schCount} / ${schEnabledTotal}`;
+    }
+
+    /* ==========================================================================
+       MENU DEVELOPER — TAMBAH RELAY, EDIT GPIO, & TOGGLE FITUR
+       ========================================================================== */
+    function findUnusedRelayPin() {
+      const used = new Set();
+      state.draftChannels.forEach(c => {
+        if (c.rPin >= 0) used.add(c.rPin);
+        if (c.bPin >= 0) used.add(c.bPin);
+      });
+      for (const p of SAFE_OUTPUT_GPIOS) {
+        if (!used.has(p)) return p;
+      }
+      return -1;
+    }
+
+    function getDraftPinConflicts() {
+      const counts = {};
+      state.draftChannels.forEach(c => {
+        if (c.rPin >= 0) counts[c.rPin] = (counts[c.rPin] || 0) + 1;
+        if (c.bPin >= 0) counts[c.bPin] = (counts[c.bPin] || 0) + 1;
+      });
+      const conflicts = new Set();
+      Object.keys(counts).forEach(p => {
+        if (counts[p] > 1) conflicts.add(Number(p));
+      });
+      return conflicts;
+    }
+
+    function renderDeveloperTab() {
+      const listEl = document.getElementById("devChannelList");
+      const countEl = document.getElementById("devChannelCountLabel");
+      const conflictBanner = document.getElementById("devConflictAlert");
+      const conflicts = getDraftPinConflicts();
+
+      if (countEl) countEl.textContent = state.draftChannels.length;
+      if (conflictBanner) conflictBanner.classList.toggle("visible", conflicts.size > 0);
+
+      let html = "";
+      state.draftChannels.forEach((cfg, idx) => {
+        const ch = idx + 1;
+        const hasConflict = (cfg.rPin >= 0 && conflicts.has(cfg.rPin)) || (cfg.bPin >= 0 && conflicts.has(cfg.bPin));
+
+        const iconOpts = ICON_OPTIONS.map(ic =>
+          `<option value="${ic.value}" ${cfg.icon === ic.value ? "selected" : ""}>${ic.label}</option>`
+        ).join("");
+
+        const rPinOpts = [`<option value="-1" ${cfg.rPin === -1 ? "selected" : ""}>-- Belum Dipilih --</option>`]
+          .concat(SAFE_OUTPUT_GPIOS.map(p =>
+            `<option value="${p}" ${cfg.rPin === p ? "selected" : ""}>GPIO ${p}</option>`
+          )).join("");
+
+        const bPinOpts = [`<option value="-1" ${cfg.bPin === -1 ? "selected" : ""}>Nonaktif (Tanpa Tombol)</option>`]
+          .concat(SAFE_INPUT_GPIOS.map(p =>
+            `<option value="${p}" ${cfg.bPin === p ? "selected" : ""}>GPIO ${p}${p >= 34 ? " (Input-Only)" : ""}</option>`
+          )).join("");
+
+        html += `
+          <div class="dev-ch-card ${hasConflict ? "has-conflict" : ""}">
+            <div class="dev-ch-head">
+              <div>
+                <strong style="font-size: 0.96rem;">${escapeHTML(cfg.icon)} Saluran ${ch}: ${escapeHTML(cfg.name)}</strong>
+                ${hasConflict ? `<div style="font-size: 0.72rem; color: var(--warn-text); font-weight: 700;">⚠ Pin GPIO bentrok dengan saluran lain!</div>` : ""}
+              </div>
+              <button type="button" class="btn btn-danger-soft" style="padding: 5px 10px; font-size: 0.74rem;"
+                ${state.draftChannels.length <= 1 ? "disabled title='Minimal harus ada 1 saluran'" : ""}
+                onclick="removeDeveloperRelay(${idx})">
+                Hapus
+              </button>
+            </div>
+
+            <div class="dev-form-grid">
+              <div class="dev-field">
+                <label>Nama Saluran</label>
+                <input type="text" maxlength="28" value="${escapeHTML(cfg.name)}" oninput="updateDraftField(${idx}, 'name', this.value)">
+              </div>
+              <div class="dev-field">
+                <label>Ikon Perangkat</label>
+                <select onchange="updateDraftField(${idx}, 'icon', this.value)">${iconOpts}</select>
+              </div>
+              <div class="dev-field">
+                <label>Pin Relay (Output)</label>
+                <select onchange="updateDraftField(${idx}, 'rPin', parseInt(this.value, 10))">${rPinOpts}</select>
+              </div>
+              <div class="dev-field">
+                <label>Pin Tombol Fisik</label>
+                <select onchange="updateDraftField(${idx}, 'bPin', parseInt(this.value, 10))">${bPinOpts}</select>
+              </div>
+              <div class="dev-field">
+                <label>Logika Relay</label>
+                <select onchange="updateDraftField(${idx}, 'aLow', this.value === 'true')">
+                  <option value="true" ${cfg.aLow ? "selected" : ""}>Active LOW (Umum)</option>
+                  <option value="false" ${!cfg.aLow ? "selected" : ""}>Active HIGH</option>
+                </select>
+              </div>
+              <div class="dev-field">
+                <label>Tipe Tombol Fisik</label>
+                <select onchange="updateDraftField(${idx}, 'bMom', this.value === 'true')" ${cfg.bPin < 0 ? "disabled" : ""}>
+                  <option value="true" ${cfg.bMom ? "selected" : ""}>Push Button (Momentary)</option>
+                  <option value="false" ${!cfg.bMom ? "selected" : ""}>Sakelar Toggle</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="dev-features-box">
+              <div class="dev-features-title">Fitur Aktif Untuk Saluran ${ch}</div>
+              <div class="dev-feat-grid">
+                <label class="dev-check-row">
+                  <span>🕒 Jadwal Harian/Mingguan</span>
+                  <span class="ios-switch">
+                    <input type="checkbox" ${cfg.fSch ? "checked" : ""} onchange="updateDraftField(${idx}, 'fSch', this.checked)">
+                    <span class="ios-slider"></span>
+                  </span>
+                </label>
+                <label class="dev-check-row">
+                  <span>⏳ Timer Cepat (Countdown)</span>
+                  <span class="ios-switch">
+                    <input type="checkbox" ${cfg.fTmr ? "checked" : ""} onchange="updateDraftField(${idx}, 'fTmr', this.checked)">
+                    <span class="ios-slider"></span>
+                  </span>
+                </label>
+                <label class="dev-check-row">
+                  <span>💾 Pulihkan Status Saat Reboot</span>
+                  <span class="ios-switch">
+                    <input type="checkbox" ${cfg.rest ? "checked" : ""} onchange="updateDraftField(${idx}, 'rest', this.checked)">
+                    <span class="ios-slider"></span>
+                  </span>
+                </label>
+                <div class="dev-inch-row">
+                  <span>⚡ Pulse / Auto-OFF (detik)</span>
+                  <input type="number" min="0" max="3600" style="width: 82px; text-align: center;"
+                    value="${cfg.inch}" title="0 = nonaktif. Jika >0, relay otomatis mati setelah X detik"
+                    onchange="updateDraftField(${idx}, 'inch', Math.max(0, Math.min(3600, parseInt(this.value, 10) || 0)))">
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      listEl.innerHTML = html;
+      renderMqttConsole();
+    }
+
+    function updateDraftField(idx, field, value) {
+      if (!state.draftChannels[idx]) return;
+      state.draftChannels[idx][field] = value;
+      if (field === "rPin" || field === "bPin" || field === "name" || field === "icon") {
+        renderDeveloperTab();
+      }
+    }
+
+    function addDeveloperRelay() {
+      if (state.draftChannels.length >= MAX_CHANNELS) {
+        showToast(`Maksimal ${MAX_CHANNELS} saluran relay tercapai`);
+        return;
+      }
+      const nextNum = state.draftChannels.length + 1;
+      const suggestedPin = findUnusedRelayPin();
+      state.draftChannels.push({
+        name: `Saluran ${nextNum}`,
+        icon: "⚡",
+        rPin: suggestedPin,
+        bPin: -1,
+        aLow: true,
+        bMom: true,
+        fSch: true,
+        fTmr: true,
+        rest: false,
+        inch: 0
+      });
+      renderDeveloperTab();
+      showToast(`Saluran ${nextNum} ditambahkan ke draf. Klik "Terapkan & Simpan ke ESP32".`);
+    }
+
+    function removeDeveloperRelay(idx) {
+      if (state.draftChannels.length <= 1) return;
+      const removed = state.draftChannels.splice(idx, 1)[0];
+      renderDeveloperTab();
+      showToast(`"${removed.name}" dihapus dari draf. Klik "Terapkan & Simpan ke ESP32" untuk menyimpan.`);
+    }
+
+    function resetDevDraftToDefault() {
+      state.draftChannels = getDefaultChannels();
+      renderDeveloperTab();
+      showToast("Draf dikembalikan ke 4 saluran default. Klik Terapkan untuk mengirim ke ESP32.");
+    }
+
+    function saveDeveloperConfigToEsp() {
+      const conflicts = getDraftPinConflicts();
+      if (conflicts.size > 0) {
+        showToast("Perbaiki bentrok pin GPIO terlebih dahulu sebelum menyimpan!");
+        return;
+      }
+      for (let i = 0; i < state.draftChannels.length; i++) {
+        if (!state.draftChannels[i].name.trim()) {
+          state.draftChannels[i].name = `Saluran ${i + 1}`;
+        }
+        if (state.draftChannels[i].rPin < 0) {
+          showToast(`Pilih Pin Relay untuk Saluran ${i + 1} terlebih dahulu!`);
+          return;
+        }
+      }
+
+      const cleaned = state.draftChannels.map((c, i) => sanitizeChannel(c, i));
+      state.channels = cloneChannels(cleaned);
+      safeStorageSet("esp32_dev_channels", JSON.stringify(state.channels));
+      renderRelayCards();
+      renderScheduleTable();
+      renderSettings();
+      updateLogFilterOptions();
+
+      const statusEl = document.getElementById("devSyncStatusText");
+      if (!mqttClient || !state.connected) {
+        if (statusEl) statusEl.textContent = "Disimpan di browser (Broker belum terhubung).";
+        showToast("Disimpan lokal. Hubungkan ESP32 agar ikut tersinkron.");
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = "Mengirim konfigurasi ke ESP32...";
+      mqttClient.publish(`${state.topic}/meta/dev/config/set`, JSON.stringify({ channels: cleaned }), { qos: 1 });
+      addLog("SYS", `Konfigurasi Developer dikirim (${cleaned.length} saluran).`);
+
+      clearTimeout(devAckTimer);
+      devAckTimer = setTimeout(() => {
+        if (statusEl) statusEl.textContent = "⚠ ESP32 belum membalas. Pastikan ESP32 sudah memakai firmware terbaru & online.";
+        showToast("ESP32 belum membalas konfigurasi. Pastikan firmware ESP32 sudah diperbarui!");
+      }, 4500);
+    }
+
+    function exportDevConfigJson() {
+      const blob = new Blob([JSON.stringify({ channels: state.draftChannels }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `esp32_dev_config_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("File JSON konfigurasi diunduh");
+    }
+
+    function logMqttConsole(topic, msg) {
+      state.mqttConsole.unshift({ time: nowTimeStr(), topic, msg });
+      if (state.mqttConsole.length > 25) state.mqttConsole.length = 25;
+      if (document.getElementById("tab-developer").classList.contains("active")) {
+        renderMqttConsole();
+      }
+    }
+
+    function renderMqttConsole() {
+      const el = document.getElementById("mqttConsole");
+      if (!el) return;
+      if (state.mqttConsole.length === 0) {
+        el.innerHTML = `<div class="mqtt-console-line" style="color: #7D7B74;">Menunggu pesan MQTT masuk...</div>`;
+        return;
+      }
+      el.innerHTML = state.mqttConsole.map(row =>
+        `<div class="mqtt-console-line"><span style="color:#C9A96E;">[${row.time}]</span> <span style="color:#5B8DBE;">${escapeHTML(row.topic)}</span> → ${escapeHTML(row.msg)}</div>`
+      ).join("");
+    }
+
+    function clearMqttConsole() {
+      state.mqttConsole = [];
+      renderMqttConsole();
     }
 
     /* ==========================================================================
@@ -1820,7 +2356,7 @@
         };
 
         mqttClient.publish(`${state.topic}/relay${ch}/schedule/set`, JSON.stringify(payload), { qos: 1 });
-        addLog(ch, `Mengirim jadwal ${state.names[idx]} (${payload.enabled ? "Aktif" : "Nonaktif"}: ${payload.on}–${payload.off}, ${formatDaysLabel(payload.days)}).`);
+        addLog(ch, `Mengirim jadwal ${state.channels[idx].name} (${payload.enabled ? "Aktif" : "Nonaktif"}: ${payload.on}–${payload.off}, ${formatDaysLabel(payload.days)}).`);
 
         scheduleAckTimers[idx] = setTimeout(() => {
           showSyncBadge(ch, "warn");
@@ -1868,7 +2404,7 @@
       state.schedules[idx].enabled = true;
       if (state.schedules[idx].days === 0) state.schedules[idx].days = 127;
       queueScheduleAutoSave(ch, true);
-      showToast(`Preset ${onTime}–${offTime} dikirim ke ${state.names[idx]}`);
+      showToast(`Preset ${onTime}–${offTime} dikirim ke ${state.channels[idx].name}`);
     }
 
     function toggleDayBit(ch, dayIdx) {
@@ -1913,8 +2449,8 @@
       };
       saveTimersToStorage();
       updateSingleTimerUI(ch - 1);
-      addLog(ch, `Timer ${state.names[ch - 1]} dimulai: menyala selama ${minutes} menit.`);
-      showToast(`${state.names[ch - 1]} dinyalakan selama ${minutes} menit`);
+      addLog(ch, `Timer ${state.channels[ch - 1].name} dimulai: menyala selama ${minutes} menit.`);
+      showToast(`${state.channels[ch - 1].name} dinyalakan selama ${minutes} menit`);
     }
 
     function startCustomTimer(ch) {
@@ -1939,7 +2475,7 @@
       };
       saveTimersToStorage();
       updateSingleTimerUI(ch - 1);
-      addLog(ch, `Timer ${state.names[ch - 1]} dimulai (${mins} mnt -> ${targetState ? "MENYALA" : "MATI"}).`);
+      addLog(ch, `Timer ${state.channels[ch - 1].name} dimulai (${mins} mnt -> ${targetState ? "MENYALA" : "MATI"}).`);
       showToast(`Timer ${mins} menit dimulai`);
     }
 
@@ -1948,20 +2484,33 @@
       state.timers[ch - 1] = { active: false, remainingSec: 0, targetState: false, endAt: 0, espSynced: false };
       saveTimersToStorage();
       updateSingleTimerUI(ch - 1);
-      addLog(ch, `Timer ${state.names[ch - 1]} dibatalkan.`);
+      addLog(ch, `Timer ${state.channels[ch - 1].name} dibatalkan.`);
       showToast("Timer dibatalkan");
     }
 
     function renderScheduleTable() {
       const tbody = document.getElementById("scheduleTableBody");
+      const count = getChannelCount();
       let html = "";
-      for (let i = 0; i < CHANNEL_COUNT; i++) {
+      for (let i = 0; i < count; i++) {
         const ch = i + 1;
+        const cfg = state.channels[i];
         const sch = state.schedules[i];
+        if (!cfg.fSch) {
+          html += `
+            <tr>
+              <td><strong>${escapeHTML(cfg.icon)} ${escapeHTML(cfg.name)}</strong></td>
+              <td colspan="5" style="font-size: 0.78rem; color: var(--text-muted);">
+                Fitur jadwal dinonaktifkan untuk saluran ini (dapat diaktifkan kembali di <strong>Menu Developer</strong>).
+              </td>
+            </tr>
+          `;
+          continue;
+        }
         const summary = getScheduleSummary(sch);
         html += `
           <tr>
-            <td><strong>${escapeHTML(state.names[i])}</strong></td>
+            <td><strong>${escapeHTML(cfg.icon)} ${escapeHTML(cfg.name)}</strong></td>
             <td>
               <label class="ios-switch">
                 <input type="checkbox" class="guard-control" id="tbl-en-${ch}" ${sch.enabled ? "checked" : ""} onchange="onTableFieldChange(${ch}, true)">
@@ -2001,43 +2550,64 @@
 
     function toggleAllSchedules(enable) {
       if (state.safeMode || !ensureConnected()) return;
-      for (let i = 0; i < CHANNEL_COUNT; i++) {
+      const count = getChannelCount();
+      for (let i = 0; i < count; i++) {
+        if (!state.channels[i].fSch) continue;
         if (enable && state.schedules[i].on === state.schedules[i].off) continue;
         state.schedules[i].enabled = enable;
         queueScheduleAutoSave(i + 1, true);
       }
-      showToast(enable ? "Semua jadwal diaktifkan" : "Semua jadwal dimatikan");
+      showToast(enable ? "Semua jadwal aktif diterapkan" : "Semua jadwal dimatikan");
     }
 
     function copyScheduleFrom(sourceCh) {
       if (state.safeMode || !ensureConnected()) return;
       const src = state.schedules[sourceCh - 1];
-      if (src.enabled && src.on === src.off) {
+      if (!src || (src.enabled && src.on === src.off)) {
         showToast("Jadwal sumber tidak valid");
         return;
       }
-      for (let i = 0; i < CHANNEL_COUNT; i++) {
+      const count = getChannelCount();
+      for (let i = 0; i < count; i++) {
+        if (!state.channels[i].fSch) continue;
         state.schedules[i] = { enabled: src.enabled, on: src.on, off: src.off, days: src.days };
         queueScheduleAutoSave(i + 1, true);
       }
-      showToast(`Jadwal ${state.names[sourceCh - 1]} disalin ke semua saluran`);
+      showToast(`Jadwal ${state.channels[sourceCh - 1].name} disalin ke seluruh saluran berjadwal`);
     }
 
     function applyPresetAll(onTime, offTime) {
       if (state.safeMode || !ensureConnected()) return;
-      for (let i = 0; i < CHANNEL_COUNT; i++) {
+      const count = getChannelCount();
+      for (let i = 0; i < count; i++) {
+        if (!state.channels[i].fSch) continue;
         state.schedules[i].enabled = true;
         state.schedules[i].on = onTime;
         state.schedules[i].off = offTime;
         if (state.schedules[i].days === 0) state.schedules[i].days = 127;
         queueScheduleAutoSave(i + 1, true);
       }
-      showToast(`Preset ${onTime}–${offTime} diterapkan ke semua saluran`);
+      showToast(`Preset ${onTime}–${offTime} diterapkan ke saluran berjadwal`);
     }
 
     /* ==========================================================================
        LOG & PENGATURAN
        ========================================================================== */
+    function updateLogFilterOptions() {
+      const sel = document.getElementById("logFilter");
+      if (!sel) return;
+      const prev = sel.value;
+      const count = getChannelCount();
+      let opts = `<option value="ALL">Semua Aktivitas</option>`;
+      for (let i = 0; i < count; i++) {
+        opts += `<option value="${i + 1}">${escapeHTML(state.channels[i].name)}</option>`;
+      }
+      opts += `<option value="SYS">Sistem, WiFi &amp; Developer</option>`;
+      sel.innerHTML = opts;
+      sel.value = prev || "ALL";
+      if (!sel.value) sel.value = "ALL";
+    }
+
     function addLog(channelTag, message) {
       state.logs.unshift({
         id: Date.now() + Math.random(),
@@ -2046,7 +2616,7 @@
         date: new Date().toLocaleDateString("id-ID"),
         message: message
       });
-      if (state.logs.length > 100) state.logs.length = 100;
+      if (state.logs.length > 120) state.logs.length = 120;
       safeStorageSet("esp32_logs", JSON.stringify(state.logs));
       if (document.getElementById("tab-log").classList.contains("active")) renderLogs();
     }
@@ -2101,10 +2671,10 @@
 
     function renderSettings() {
       const nameGrid = document.getElementById("nameEditGrid");
-      nameGrid.innerHTML = state.names.map((nm, idx) => `
+      nameGrid.innerHTML = state.channels.map((cfg, idx) => `
         <div class="form-group" style="margin-bottom: 0;">
           <label for="edit-name-${idx + 1}">Nama Saluran ${idx + 1}</label>
-          <input type="text" id="edit-name-${idx + 1}" maxlength="28" value="${escapeHTML(nm)}">
+          <input type="text" id="edit-name-${idx + 1}" maxlength="28" value="${escapeHTML(cfg.name)}">
         </div>
       `).join("");
 
@@ -2115,27 +2685,30 @@
       updateThemeUI();
 
       const pinBody = document.getElementById("pinoutTableBody");
-      pinBody.innerHTML = HARDWARE_PINS.map((p, idx) => `
+      pinBody.innerHTML = state.channels.map((cfg, idx) => `
         <tr>
           <td><strong>Saluran ${idx + 1}</strong></td>
-          <td>${escapeHTML(state.names[idx])}</td>
-          <td><code>${p.relay}</code></td>
-          <td><code>${p.button}</code></td>
+          <td>${escapeHTML(cfg.icon)} ${escapeHTML(cfg.name)}</td>
+          <td><code>${cfg.rPin >= 0 ? "GPIO " + cfg.rPin : "-"}</code></td>
+          <td><code>${cfg.bPin >= 0 ? "GPIO " + cfg.bPin : "Nonaktif"}</code></td>
           <td><code>${escapeHTML(state.topic)}/relay${idx + 1}/cmd</code></td>
         </tr>
       `).join("");
     }
 
     function saveChannelNames() {
+      const count = getChannelCount();
       const newNames = [];
-      for (let i = 1; i <= CHANNEL_COUNT; i++) {
-        const val = document.getElementById(`edit-name-${i}`).value.trim();
-        newNames.push(val || `Saluran ${i}`);
+      for (let i = 0; i < count; i++) {
+        const val = document.getElementById(`edit-name-${i + 1}`).value.trim() || `Saluran ${i + 1}`;
+        state.channels[i].name = val;
+        newNames.push(val);
       }
-      state.names = newNames;
-      safeStorageSet("esp32_names", JSON.stringify(newNames));
+      state.draftChannels = cloneChannels(state.channels);
+      safeStorageSet("esp32_dev_channels", JSON.stringify(state.channels));
       renderRelayCards();
       renderSettings();
+      updateLogFilterOptions();
 
       if (mqttClient && state.connected) {
         mqttClient.publish(`${state.topic}/meta/names`, JSON.stringify(newNames), { retain: true, qos: 1 });
@@ -2182,6 +2755,15 @@
     /* ==========================================================================
        KOMUNIKASI MQTT & DETEKSI STATUS ESP32
        ========================================================================== */
+    function subscribeChannelTopics() {
+      if (!mqttClient || !state.connected) return;
+      for (let i = 1; i <= MAX_CHANNELS; i++) {
+        mqttClient.subscribe(`${state.topic}/relay${i}/status`);
+        mqttClient.subscribe(`${state.topic}/relay${i}/schedule/status`);
+        mqttClient.subscribe(`${state.topic}/relay${i}/timer/status`);
+      }
+    }
+
     function connectMQTT() {
       if (mqttClient) {
         try { mqttClient.end(true); } catch (e) {}
@@ -2217,19 +2799,15 @@
         state.espOnline = null;
         updateEspWifiStatusUI();
 
-        for (let i = 1; i <= CHANNEL_COUNT; i++) {
-          mqttClient.subscribe(`${state.topic}/relay${i}/status`);
-          mqttClient.subscribe(`${state.topic}/relay${i}/schedule/status`);
-          mqttClient.subscribe(`${state.topic}/relay${i}/timer/status`);
-        }
+        subscribeChannelTopics();
         mqttClient.subscribe(`${state.topic}/meta/online`);
         mqttClient.subscribe(`${state.topic}/meta/device`);
+        mqttClient.subscribe(`${state.topic}/meta/dev/config/status`);
         mqttClient.subscribe(`${state.topic}/meta/wifi/list`);
         mqttClient.subscribe(`${state.topic}/meta/wifi/status`);
         mqttClient.subscribe(`${state.topic}/meta/names`);
         mqttClient.subscribe(`${state.topic}/meta/ping`);
 
-        // Jika dalam 4 detik tidak ada status ONLINE dari ESP32, tandai Offline
         clearTimeout(espWatchdogTimer);
         espWatchdogTimer = setTimeout(() => {
           if (state.espOnline === null) {
@@ -2259,6 +2837,33 @@
 
       mqttClient.on("message", (topic, payload) => {
         const msg = payload.toString();
+        logMqttConsole(topic, msg);
+
+        if (topic === `${state.topic}/meta/dev/config/status`) {
+          try {
+            const parsed = JSON.parse(msg);
+            if (parsed && Array.isArray(parsed.channels) && parsed.channels.length > 0) {
+              state.channels = parsed.channels.slice(0, MAX_CHANNELS).map((c, idx) => sanitizeChannel(c, idx));
+              state.draftChannels = cloneChannels(state.channels);
+              safeStorageSet("esp32_dev_channels", JSON.stringify(state.channels));
+
+              renderRelayCards();
+              updateLogFilterOptions();
+              if (document.getElementById("tab-jadwal").classList.contains("active")) renderScheduleTable();
+              if (document.getElementById("tab-pengaturan").classList.contains("active")) renderSettings();
+              if (document.getElementById("tab-developer").classList.contains("active")) renderDeveloperTab();
+
+              if (devAckTimer) {
+                clearTimeout(devAckTimer);
+                devAckTimer = null;
+                const statusEl = document.getElementById("devSyncStatusText");
+                if (statusEl) statusEl.textContent = `✓ Tersinkron & aktif di ESP32 (${state.channels.length} saluran).`;
+                showToast(`✓ Konfigurasi ${state.channels.length} relay aktif di ESP32!`);
+              }
+            }
+          } catch (e) {}
+          return;
+        }
 
         if (topic === `${state.topic}/meta/online`) {
           clearTimeout(espWatchdogTimer);
@@ -2319,20 +2924,20 @@
         if (topic === `${state.topic}/meta/names`) {
           try {
             const parsedNames = JSON.parse(msg);
-            if (Array.isArray(parsedNames) && parsedNames.length === CHANNEL_COUNT) {
-              state.names = parsedNames.map((n, idx) => String(n || `Saluran ${idx + 1}`).slice(0, 28));
-              safeStorageSet("esp32_names", JSON.stringify(state.names));
-              for (let i = 0; i < CHANNEL_COUNT; i++) {
+            if (Array.isArray(parsedNames)) {
+              for (let i = 0; i < Math.min(parsedNames.length, getChannelCount()); i++) {
+                state.channels[i].name = String(parsedNames[i] || `Saluran ${i + 1}`).slice(0, 28);
                 const titleEl = document.getElementById(`name-title-${i + 1}`);
-                if (titleEl) titleEl.textContent = state.names[i];
+                if (titleEl) titleEl.textContent = `${state.channels[i].icon} ${state.channels[i].name}`;
               }
+              safeStorageSet("esp32_dev_channels", JSON.stringify(state.channels));
               if (document.getElementById("tab-pengaturan").classList.contains("active")) renderSettings();
             }
           } catch (e) {}
           return;
         }
 
-        for (let i = 0; i < CHANNEL_COUNT; i++) {
+        for (let i = 0; i < MAX_CHANNELS; i++) {
           const ch = i + 1;
           if (topic === `${state.topic}/relay${ch}/status`) {
             if (cmdAckTimers[i]) {
@@ -2340,11 +2945,12 @@
               cmdAckTimers[i] = null;
             }
             const nextState = (msg === "ON");
-            if (state.relays[i] !== nextState) {
-              addLog(ch, `${state.names[i]} berubah menjadi ${nextState ? "MENYALA" : "MATI"}.`);
+            if (i < getChannelCount() && state.relays[i] !== nextState) {
+              addLog(ch, `${state.channels[i].name} berubah menjadi ${nextState ? "MENYALA" : "MATI"}.`);
             }
             state.relays[i] = nextState;
             updateSingleRelayUI(i);
+            return;
           } else if (topic === `${state.topic}/relay${ch}/schedule/status`) {
             try {
               const data = JSON.parse(msg);
@@ -2364,6 +2970,7 @@
                 updateSingleScheduleUI(i);
               }
             } catch (e) {}
+            return;
           } else if (topic === `${state.topic}/relay${ch}/timer/status`) {
             try {
               const tData = JSON.parse(msg);
@@ -2387,6 +2994,7 @@
                 }
               }
             } catch (e) {}
+            return;
           }
         }
       });
@@ -2426,21 +3034,22 @@
 
     function confirmBulkAction(turnOn) {
       if (state.safeMode || !ensureConnected()) return;
+      const count = getChannelCount();
 
       const modal = document.getElementById("confirmModal");
       document.getElementById("modalTitle").textContent = turnOn ? "Nyalakan Semua Saluran?" : "Matikan Semua Saluran?";
       document.getElementById("modalDesc").textContent = turnOn
-        ? "Seluruh 4 relay di perangkat ESP32 akan diaktifkan secara bersamaan."
-        : "Seluruh 4 relay di perangkat ESP32 akan dimatikan secara bersamaan.";
+        ? `Seluruh ${count} relay di perangkat ESP32 akan diaktifkan secara bersamaan.`
+        : `Seluruh ${count} relay di perangkat ESP32 akan dimatikan secara bersamaan.`;
 
       const confirmBtn = document.getElementById("modalConfirmBtn");
       confirmBtn.className = turnOn ? "btn btn-success" : "btn btn-danger-soft";
       confirmBtn.onclick = function () {
         const cmd = turnOn ? "ON" : "OFF";
-        for (let i = 1; i <= CHANNEL_COUNT; i++) {
+        for (let i = 1; i <= count; i++) {
           mqttClient.publish(`${state.topic}/relay${i}/cmd`, cmd, { qos: 1 });
         }
-        addLog("SYS", `Perintah massal: ${turnOn ? "Nyalakan Semua" : "Matikan Semua"} dikirim.`);
+        addLog("SYS", `Perintah massal: ${turnOn ? "Nyalakan Semua" : "Matikan Semua"} (${count} saluran) dikirim.`);
         showToast(turnOn ? "Perintah nyalakan semua dikirim" : "Perintah matikan semua dikirim");
         closeModal();
       };
@@ -2461,7 +3070,8 @@
         clockEl.textContent = nowTimeStr() + " WIB";
 
         const now = Date.now();
-        for (let i = 0; i < CHANNEL_COUNT; i++) {
+        const count = getChannelCount();
+        for (let i = 0; i < count; i++) {
           const tmr = state.timers[i];
           if (tmr.active) {
             const rem = Math.max(0, Math.ceil((tmr.endAt - now) / 1000));
@@ -2480,15 +3090,15 @@
 
               if (!wasEspSynced && mqttClient && state.connected) {
                 mqttClient.publish(`${state.topic}/relay${i + 1}/cmd`, targetCmd, { qos: 1 });
-                addLog(i + 1, `Timer ${state.names[i]} selesai -> perintah ${targetCmd === "ON" ? "MENYALA" : "MATI"} dikirim.`);
-                showToast(`Timer ${state.names[i]} selesai`);
+                addLog(i + 1, `Timer ${state.channels[i].name} selesai -> perintah ${targetCmd === "ON" ? "MENYALA" : "MATI"} dikirim.`);
+                showToast(`Timer ${state.channels[i].name} selesai`);
               }
             }
           }
         }
 
         if (new Date().getSeconds() === 0) {
-          for (let i = 0; i < CHANNEL_COUNT; i++) {
+          for (let i = 0; i < count; i++) {
             const sumEl = document.getElementById(`sch-summary-${i + 1}`);
             if (sumEl) {
               const summary = getScheduleSummary(state.schedules[i]);
@@ -2505,6 +3115,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       restoreTimersFromStorage();
       updateThemeUI();
+      updateLogFilterOptions();
       renderRelayCards();
       applySafeModeUI();
       startTickers();
