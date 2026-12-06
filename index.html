@@ -1096,9 +1096,8 @@
 
         <div class="gpio-guide">
           <strong>Panduan Pin Aman ESP32:</strong>
-          Output Relay aman memakai GPIO <code>2, 4, 5, 12–19, 21–23, 25–27, 32, 33</code>.
-          Hindari GPIO <code>6–11</code> (memori Flash internal) dan <code>1, 3</code> (Serial USB).
-          GPIO <code>34, 35, 36, 39</code> hanya bisa untuk <em>Tombol Input</em> (butuh resistor pull-up eksternal) dan tidak bisa untuk Output Relay.
+          Output Relay aman memakai GPIO <code>18, 19, 21, 22, 23, 25, 26, 32, 33, 4, 5, 16, 17</code>.
+          Hindari GPIO <code>6–11</code> (memori Flash internal), <code>0, 1, 3</code> (Boot/UART), dan <code>12</code> (strapping tegangan flash).
         </div>
 
         <div class="dev-toolbar">
@@ -1174,14 +1173,13 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // HARUS SAMA PERSIS dengan BASE_TOPIC pada kode ESP32
     const DEFAULT_TOPIC  = "ESP32_RELAY_2026";
     const DEFAULT_BROKER = "wss://broker.emqx.io:8084/mqtt";
     const MAX_CHANNELS   = 12;
     const DAY_LABELS     = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
-    const SAFE_OUTPUT_GPIOS = [15, 2, 4, 18, 19, 21, 22, 23, 25, 26, 32, 33, 5, 16, 17, 13, 12, 14, 27];
-    const SAFE_INPUT_GPIOS  = [13, 12, 14, 27, 25, 26, 32, 33, 19, 21, 22, 23, 16, 17, 5, 34, 35, 36, 39];
+    const SAFE_OUTPUT_GPIOS = [18, 19, 21, 22, 23, 25, 26, 32, 33, 4, 5, 16, 17, 13, 14, 27];
+    const SAFE_INPUT_GPIOS  = [25, 26, 32, 33, 18, 19, 21, 22, 23, 13, 14, 27, 4, 5, 16, 17, 34, 35, 36, 39];
     const ICON_OPTIONS = [
       { value: "⚡", label: "⚡ Umum" },
       { value: "💡", label: "💡 Lampu" },
@@ -1201,10 +1199,10 @@
 
     function getDefaultChannels() {
       return [
-        { name: "Saluran 1", icon: "⚡", rPin: 15, bPin: 13, aLow: true, bMom: true, fSch: true, fTmr: true, rest: false, inch: 0 },
-        { name: "Saluran 2", icon: "⚡", rPin: 2,  bPin: 12, aLow: true, bMom: true, fSch: true, fTmr: true, rest: false, inch: 0 },
-        { name: "Saluran 3", icon: "⚡", rPin: 4,  bPin: 14, aLow: true, bMom: true, fSch: true, fTmr: true, rest: false, inch: 0 },
-        { name: "Saluran 4", icon: "⚡", rPin: 18, bPin: 27, aLow: true, bMom: true, fSch: true, fTmr: true, rest: false, inch: 0 }
+        { name: "Saluran 1", icon: "⚡", rPin: 18, bPin: 25, aLow: true, bMom: true, fSch: true, fTmr: true, rest: false, inch: 0 },
+        { name: "Saluran 2", icon: "⚡", rPin: 19, bPin: 26, aLow: true, bMom: true, fSch: true, fTmr: true, rest: false, inch: 0 },
+        { name: "Saluran 3", icon: "⚡", rPin: 21, bPin: 32, aLow: true, bMom: true, fSch: true, fTmr: true, rest: false, inch: 0 },
+        { name: "Saluran 4", icon: "⚡", rPin: 22, bPin: 33, aLow: true, bMom: true, fSch: true, fTmr: true, rest: false, inch: 0 }
       ];
     }
 
@@ -1278,7 +1276,7 @@
     }
 
     function loadSavedChannels() {
-      const saved = safeStorageJSON("esp32_dev_channels", null);
+      const saved = safeStorageJSON("esp32_dev_channels_v3", null);
       if (saved && saved.length > 0 && saved.length <= MAX_CHANNELS) {
         return saved.map((c, i) => sanitizeChannel(c, i));
       }
@@ -2025,7 +2023,7 @@
 
       const cleaned = state.draftChannels.map((c, i) => sanitizeChannel(c, i));
       state.channels = cloneChannels(cleaned);
-      safeStorageSet("esp32_dev_channels", JSON.stringify(state.channels));
+      safeStorageSet("esp32_dev_channels_v3", JSON.stringify(state.channels));
       renderRelayCards();
       renderScheduleTable();
       renderSettings();
@@ -2552,7 +2550,7 @@
         newNames.push(val);
       }
       state.draftChannels = cloneChannels(state.channels);
-      safeStorageSet("esp32_dev_channels", JSON.stringify(state.channels));
+      safeStorageSet("esp32_dev_channels_v3", JSON.stringify(state.channels));
       renderRelayCards();
       renderSettings();
       updateLogFilterOptions();
@@ -2685,7 +2683,7 @@
             if (parsed && Array.isArray(parsed.channels) && parsed.channels.length > 0) {
               state.channels = parsed.channels.slice(0, MAX_CHANNELS).map((c, idx) => sanitizeChannel(c, idx));
               state.draftChannels = cloneChannels(state.channels);
-              safeStorageSet("esp32_dev_channels", JSON.stringify(state.channels));
+              safeStorageSet("esp32_dev_channels_v3", JSON.stringify(state.channels));
 
               renderRelayCards();
               updateLogFilterOptions();
@@ -2755,7 +2753,7 @@
                 const titleEl = document.getElementById(`name-title-${i + 1}`);
                 if (titleEl) titleEl.textContent = `${state.channels[i].icon} ${state.channels[i].name}`;
               }
-              safeStorageSet("esp32_dev_channels", JSON.stringify(state.channels));
+              safeStorageSet("esp32_dev_channels_v3", JSON.stringify(state.channels));
               if (document.getElementById("tab-pengaturan").classList.contains("active")) renderSettings();
             }
           } catch (e) {}
