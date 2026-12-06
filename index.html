@@ -57,7 +57,6 @@
       line-height: 1.45;
     }
 
-    /* TOPBAR */
     .topbar {
       height: 64px;
       background: var(--bg-elev);
@@ -127,7 +126,6 @@
       color: var(--gold);
     }
 
-    /* SHELL & SIDEBAR */
     .layout { display: flex; flex: 1; }
     .sidebar {
       width: 248px;
@@ -179,7 +177,6 @@
     .topic-box span { display: block; color: var(--muted); margin-bottom: 3px; font-size: 11px; }
     .topic-box code { color: var(--text); font-weight: 700; word-break: break-all; font-family: ui-monospace, SFMono-Regular, monospace; }
 
-    /* MAIN */
     .main { flex: 1; padding: 24px 26px; max-width: 1280px; width: 100%; margin: 0 auto; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
@@ -191,7 +188,6 @@
     .section-head h2 { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
     .section-head p { font-size: 13px; color: var(--muted); margin-top: 2px; }
 
-    /* BUTTONS */
     .btn {
       padding: 9px 16px; border-radius: 10px; border: 1px solid var(--border);
       background: var(--bg-inset); color: var(--text);
@@ -210,7 +206,6 @@
     .btn-green { background: var(--green-soft); color: var(--green); border-color: rgba(56,193,114,0.35); }
     .btn-red { background: var(--red-soft); color: var(--red); border-color: rgba(235,99,97,0.35); }
 
-    /* CARDS & GRIDS */
     .grid { display: grid; gap: 16px; }
     .grid-cards { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
     .grid-2 { grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); }
@@ -224,7 +219,6 @@
       box-shadow: var(--shadow);
     }
 
-    /* QUICK STATUS STRIP (PANEL KONTROL) */
     .control-banner {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -240,7 +234,6 @@
     .control-meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
     .control-meta strong { color: var(--text); }
 
-    /* RELAY CARD */
     .relay-card {
       display: flex;
       flex-direction: column;
@@ -321,7 +314,6 @@
       color: var(--text); border-radius: 9px; padding: 7px 8px; font-size: 12.5px;
     }
 
-    /* INPUTS & STATS (WIFI & SETELAN) */
     .card-head-row {
       display: flex;
       justify-content: space-between;
@@ -365,7 +357,6 @@
     }
     .input:focus, select:focus { border-color: var(--gold); }
 
-    /* DAYS CHECKBOX */
     .days-wrap { display: flex; gap: 6px; flex-wrap: wrap; }
     .day-chip {
       padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
@@ -374,7 +365,6 @@
     }
     .day-chip.on { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
 
-    /* LOGS */
     .log-list {
       max-height: 460px; overflow-y: auto;
       display: flex; flex-direction: column; gap: 8px;
@@ -386,7 +376,6 @@
     }
     .log-time { color: var(--gold); font-family: ui-monospace, monospace; font-size: 12px; flex-shrink: 0; }
 
-    /* DEV TABLE */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th, td { padding: 9px 6px; border-bottom: 1px solid var(--border); text-align: left; }
@@ -548,7 +537,7 @@
         <div class="section-head">
           <div>
             <h2>Konfigurasi Hardware (Developer)</h2>
-            <p>Pin aman ESP32: <b>16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33</b>. Hindari GPIO 6–11 &amp; 0, 2, 12, 15.</p>
+            <p>Pin default: Relay <b>15, 2, 4, 18</b> &amp; Tombol <b>13, 12, 14, 27</b>. Hindari GPIO 0, 1, 3 &amp; 6–11.</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <label style="font-size:12.5px; color:var(--muted);">Jumlah Saluran:</label>
@@ -556,7 +545,7 @@
               <option value="1">1</option><option value="2">2</option><option value="4">4</option>
               <option value="6">6</option><option value="8">8</option><option value="12">12</option>
             </select>
-            <button class="btn btn-red" onclick="resetEspConfig()">Reset Pin Aman Default</button>
+            <button class="btn btn-red" onclick="resetEspConfig()">Reset Pin Default</button>
             <button class="btn btn-gold" onclick="saveDevConfig()">Simpan &amp; Kirim ke ESP32</button>
           </div>
         </div>
@@ -579,7 +568,7 @@
     const DEFAULT_TOPIC  = "ESP32_SURYA_2026";
     const DEFAULT_WSS    = "wss://broker.emqx.io:8084/mqtt";
     const DAY_LABELS     = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
-    const FORBIDDEN_PINS = [0, 1, 2, 3, 6, 7, 8, 9, 10, 11];
+    const FORBIDDEN_PINS = [0, 1, 3, 6, 7, 8, 9, 10, 11];
 
     let baseTopic   = localStorage.getItem("esp_topic") || DEFAULT_TOPIC;
     let wssUrl      = localStorage.getItem("esp_wss")   || DEFAULT_WSS;
@@ -590,10 +579,10 @@
     let lastEspSeen = 0;
 
     let channels = [
-      { name: "Saluran 1", icon: "⚡", rPin: 18, bPin: 25, aLow: true, bMom: true, fSch: true, fTmr: true, rest: false, inch: 0 },
-      { name: "Saluran 2", icon: "💡", rPin: 19, bPin: 26, aLow: true, bMom: true, fSch: true, fTmr: true, rest: false, inch: 0 },
-      { name: "Saluran 3", icon: "🔌", rPin: 21, bPin: 27, aLow: true, bMom: true, fSch: true, fTmr: true, rest: false, inch: 0 },
-      { name: "Saluran 4", icon: "🌀", rPin: 22, bPin: 32, aLow: true, bMom: true, fSch: true, fTmr: true, rest: false, inch: 0 }
+      { name: "Saluran 1", icon: "⚡", rPin: 15, bPin: 13, aLow: true, bMom: true, fSch: true, fTmr: true, rest: false, inch: 0 },
+      { name: "Saluran 2", icon: "💡", rPin: 2,  bPin: 12, aLow: true, bMom: true, fSch: true, fTmr: true, rest: false, inch: 0 },
+      { name: "Saluran 3", icon: "🔌", rPin: 4,  bPin: 14, aLow: true, bMom: true, fSch: true, fTmr: true, rest: false, inch: 0 },
+      { name: "Saluran 4", icon: "🌀", rPin: 18, bPin: 27, aLow: true, bMom: true, fSch: true, fTmr: true, rest: false, inch: 0 }
     ];
     let relayStates = {};
     let schedules   = {};
@@ -821,7 +810,7 @@
 
     function changeDevCount(val) {
       const count = parseInt(val, 10);
-      const safeDefaults = [18, 19, 21, 22, 23, 16, 17, 25, 26, 27, 32, 33];
+      const safeDefaults = [15, 2, 4, 18, 19, 21, 22, 23, 25, 26, 27, 32];
       while (channels.length < count) {
         const i = channels.length;
         channels.push({
@@ -840,7 +829,7 @@
         const rPin = parseInt(document.getElementById(`devR-${i}`).value, 10);
         const bPin = parseInt(document.getElementById(`devB-${i}`).value, 10);
         if (FORBIDDEN_PINS.includes(rPin) || FORBIDDEN_PINS.includes(bPin)) {
-          alert(`Saluran ${i + 1} memakai pin terlarang (0,1,2,3,6-11). Operasi dibatalkan.`);
+          alert(`Saluran ${i + 1} memakai pin terlarang (0,1,3,6-11). Operasi dibatalkan.`);
           throw new Error("Forbidden pin");
         }
         return {
@@ -862,9 +851,9 @@
 
     function resetEspConfig() {
       if (!brokerOk || !client) return alert("Broker belum terhubung.");
-      if (confirm("Kembalikan pin ESP32 ke default aman (18, 19, 21, 22)?")) {
+      if (confirm("Kembalikan pin ESP32 ke default (Relay: 15,2,4,18 | Tombol: 13,12,14,27)?")) {
         client.publish(`${baseTopic}/meta/dev/reset`, "RESET");
-        addLog("Mengirim perintah reset pin aman ke ESP32.");
+        addLog("Mengirim perintah reset pin default ke ESP32.");
       }
     }
 
